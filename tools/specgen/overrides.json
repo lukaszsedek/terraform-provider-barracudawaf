@@ -1,0 +1,38 @@
+{
+  "exclude": [
+    "Login",
+    "Logout",
+    "Logs",
+    "Backups",
+    "Report",
+    "System",
+    "cloud_multi_ip",
+    "import-open-api",
+    "export_json_configuration",
+    "import_json_configuration",
+    "Energize_Updates_Apply_Update",
+    "Energize_Updates_Check_for_Update",
+    "Configuration_Checkpoints",
+    "Locked_Out_Clients",
+    "AttackStats",
+    "HttpStats",
+    "ResponseStats",
+    "SslStats",
+    "SystemStats"
+  ],
+  "list_attrs": [
+    "barracudawaf_service_ssl_security.domain",
+    "barracudawaf_service_ssl_security.sni_certificate",
+    "barracudawaf_service_ssl_security.sni-certificate"
+  ],
+  "sensitive_attrs": [
+    "*.bind-password",
+    "*.password",
+    "*.shared-secret"
+  ],
+  "rename_prefix": {
+    "rule_group": "content_rule",
+    "sub_resource_intergrity": "supply_chain_sub_resource_integrity",
+    "sub_resource_integrity": "client_side_protection_sub_resource_integrity"
+  }
+}

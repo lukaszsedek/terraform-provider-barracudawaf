@@ -1,0 +1,1 @@
+terraform import barracudawaf_administrator_role.example administrator_role_example

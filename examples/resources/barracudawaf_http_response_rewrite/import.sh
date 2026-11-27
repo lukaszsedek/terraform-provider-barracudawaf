@@ -1,0 +1,1 @@
+terraform import barracudawaf_http_response_rewrite.example example_service_name/http_response_rewrite_example

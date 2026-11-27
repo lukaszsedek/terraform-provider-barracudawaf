@@ -1,0 +1,1 @@
+terraform import barracudawaf_jwt_oidc_oauth_validator.example jwt_oidc_oauth_validator_example

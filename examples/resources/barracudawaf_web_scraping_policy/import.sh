@@ -1,0 +1,1 @@
+terraform import barracudawaf_web_scraping_policy.example web_scraping_policy_example

@@ -1,0 +1,1 @@
+terraform import barracudawaf_local_users.example local_users_example

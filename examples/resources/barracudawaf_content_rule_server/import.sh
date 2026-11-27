@@ -1,0 +1,1 @@
+terraform import barracudawaf_content_rule_server.example example_service_name/example_rule_group_name/content_rule_server_example

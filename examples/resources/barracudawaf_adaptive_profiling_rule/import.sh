@@ -1,0 +1,1 @@
+terraform import barracudawaf_adaptive_profiling_rule.example example_service_name/adaptive_profiling_rule_example

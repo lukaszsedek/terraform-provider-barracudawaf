@@ -1,0 +1,1 @@
+terraform import barracudawaf_session_identifiers.example session_identifiers_example

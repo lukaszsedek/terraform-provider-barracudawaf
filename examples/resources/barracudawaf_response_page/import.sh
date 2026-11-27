@@ -1,0 +1,1 @@
+terraform import barracudawaf_response_page.example response_page_example

@@ -1,0 +1,9 @@
+{"paths":{
+ "/things":{"get":{}},
+ "/things ":{"post":{}},
+ "/things/{Thing Name} ":{"get":{}},
+ "/things/{Thing Name}  ":{"put":{}},
+ "/things/{Thing Name}":{"delete":{}}},
+ "definitions":{
+  "Thing POST body":{"properties":{"name":{"type":"string"},"port":{"type":"integer"},"bind-password":{"type":"string"},"mode":{"type":"string","enum":["On","Off"]}},"required":["name"]},
+  "Thing PUT body":{"properties":{"port":{"type":"integer"},"bind-password":{"type":"string"}}}}}

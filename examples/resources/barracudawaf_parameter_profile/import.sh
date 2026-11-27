@@ -1,0 +1,1 @@
+terraform import barracudawaf_parameter_profile.example example_service_name/example_url_profile_name/parameter_profile_example

@@ -1,0 +1,1 @@
+terraform import barracudawaf_supply_chain.example example_service_name/supply_chain_example

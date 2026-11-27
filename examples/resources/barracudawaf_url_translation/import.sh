@@ -1,0 +1,1 @@
+terraform import barracudawaf_url_translation.example example_service_name/url_translation_example

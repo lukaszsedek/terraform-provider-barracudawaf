@@ -1,0 +1,2 @@
+{"paths":{"/services/{Web Application Name}/tuning":{"get":{},"put":{}}},
+ "definitions":{"tuning PUT body":{"properties":{"max-size":{"type":"integer"},"domain":{"type":"string"}}}}}

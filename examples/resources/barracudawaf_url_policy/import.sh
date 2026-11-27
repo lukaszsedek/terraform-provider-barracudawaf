@@ -1,0 +1,1 @@
+terraform import barracudawaf_url_policy.example example_service_name/url_policy_example

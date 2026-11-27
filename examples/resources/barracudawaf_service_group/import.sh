@@ -1,0 +1,1 @@
+terraform import barracudawaf_service_group.example example_vsite/service_group_example

@@ -1,0 +1,1 @@
+terraform import barracudawaf_local_groups.example local_groups_example

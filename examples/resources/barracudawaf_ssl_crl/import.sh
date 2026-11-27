@@ -1,0 +1,1 @@
+terraform import barracudawaf_ssl_crl.example example_service_name/ssl_crl_example

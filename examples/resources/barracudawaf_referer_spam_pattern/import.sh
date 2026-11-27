@@ -1,0 +1,1 @@
+terraform import barracudawaf_referer_spam_pattern.example example_attack_data_type_name/referer_spam_pattern_example

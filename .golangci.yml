@@ -1,0 +1,9 @@
+version: "2"
+linters:
+  default: none
+  enable: [errcheck, govet, ineffassign, staticcheck, unused, misspell, gosec, bodyclose, errorlint]
+  exclusions:
+    rules:
+      # dev-time generator and tests read/write repo files by design
+      - path: ^tools/|_test\.go$|^internal/mockwaf/
+        linters: [gosec]

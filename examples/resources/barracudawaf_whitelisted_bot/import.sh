@@ -1,0 +1,1 @@
+terraform import barracudawaf_whitelisted_bot.example whitelisted_bot_example

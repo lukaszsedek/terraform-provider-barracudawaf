@@ -1,0 +1,1 @@
+terraform import barracudawaf_network_acl.example network_acl_example

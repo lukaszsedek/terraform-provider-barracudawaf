@@ -1,0 +1,15 @@
+# Binaries and build output
+/terraform-provider-barracudawaf
+/dist/
+*.test
+# Terraform
+.terraform/
+*.tfstate*
+crash.log
+override.tf
+# Local / secrets
+.env
+*.pem
+*.key
+.claude/settings.local.json
+.DS_Store

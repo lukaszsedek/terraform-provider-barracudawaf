@@ -1,0 +1,1 @@
+terraform import barracudawaf_kerberos_authentication_service.example kerberos_authentication_service_example

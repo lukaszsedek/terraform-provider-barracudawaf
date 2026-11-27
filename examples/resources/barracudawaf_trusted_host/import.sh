@@ -1,0 +1,1 @@
+terraform import barracudawaf_trusted_host.example example_trusted_host_group_name/trusted_host_example

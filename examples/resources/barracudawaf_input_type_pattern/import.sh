@@ -1,0 +1,1 @@
+terraform import barracudawaf_input_type_pattern.example example_input_data_type_name/input_type_pattern_example

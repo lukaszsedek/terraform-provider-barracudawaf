@@ -1,0 +1,1 @@
+terraform import barracudawaf_web_socket_policy.example example_service_name/web_socket_policy_example

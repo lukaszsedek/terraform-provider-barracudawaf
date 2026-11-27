@@ -1,0 +1,1 @@
+terraform import barracudawaf_allow_or_deny_client.example example_service_name/allow_or_deny_client_example

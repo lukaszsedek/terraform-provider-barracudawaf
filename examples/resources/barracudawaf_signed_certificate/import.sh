@@ -1,0 +1,1 @@
+terraform import barracudawaf_signed_certificate.example signed_certificate_example

@@ -1,0 +1,1 @@
+terraform import barracudawaf_custom_parameter_class.example custom_parameter_class_example

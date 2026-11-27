@@ -1,0 +1,1 @@
+terraform import barracudawaf_header_acl.example example_service_name/header_acl_example

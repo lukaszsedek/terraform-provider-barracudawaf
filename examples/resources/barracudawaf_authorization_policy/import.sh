@@ -1,0 +1,1 @@
+terraform import barracudawaf_authorization_policy.example example_service_name/authorization_policy_example

@@ -1,0 +1,1 @@
+terraform import barracudawaf_client_side_protection_sub_resource_integrity.example example_service_name/example_rule_name/client_side_protection_sub_resource_integrity_example

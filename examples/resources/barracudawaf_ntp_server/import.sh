@@ -1,0 +1,1 @@
+terraform import barracudawaf_ntp_server.example ntp_server_example

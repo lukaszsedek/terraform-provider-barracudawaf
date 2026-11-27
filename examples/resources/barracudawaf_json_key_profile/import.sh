@@ -1,0 +1,1 @@
+terraform import barracudawaf_json_key_profile.example example_service_name/example_json_profile_name/json_key_profile_example

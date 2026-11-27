@@ -1,0 +1,1 @@
+terraform import barracudawaf_security_policy.example security_policy_example

@@ -1,0 +1,1 @@
+terraform import barracudawaf_network_vlan.example network_vlan_example

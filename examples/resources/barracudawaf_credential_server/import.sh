@@ -1,0 +1,1 @@
+terraform import barracudawaf_credential_server.example credential_server_example

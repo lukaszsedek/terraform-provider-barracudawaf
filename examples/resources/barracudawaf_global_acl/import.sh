@@ -1,0 +1,1 @@
+terraform import barracudawaf_global_acl.example example_policy_name/global_acl_example

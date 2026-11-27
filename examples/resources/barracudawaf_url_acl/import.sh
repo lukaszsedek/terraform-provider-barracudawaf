@@ -1,0 +1,1 @@
+terraform import barracudawaf_url_acl.example example_service_name/url_acl_example

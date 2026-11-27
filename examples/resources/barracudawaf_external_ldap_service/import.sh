@@ -1,0 +1,1 @@
+terraform import barracudawaf_external_ldap_service.example external_ldap_service_example

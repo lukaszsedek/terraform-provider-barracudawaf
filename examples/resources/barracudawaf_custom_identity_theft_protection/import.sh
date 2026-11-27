@@ -1,0 +1,1 @@
+terraform import barracudawaf_custom_identity_theft_protection.example custom_identity_theft_protection_example

@@ -1,0 +1,1 @@
+terraform import barracudawaf_jwt_url_profile.example example_service_name/jwt_url_profile_example

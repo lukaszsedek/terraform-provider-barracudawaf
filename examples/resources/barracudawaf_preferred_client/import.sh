@@ -1,0 +1,1 @@
+terraform import barracudawaf_preferred_client.example example_rate_control_pool_name/preferred_client_example

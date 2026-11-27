@@ -1,0 +1,1 @@
+terraform import barracudawaf_custom_referer_bot.example custom_referer_bot_example

@@ -1,0 +1,1 @@
+terraform import barracudawaf_vsite.example vsite_example

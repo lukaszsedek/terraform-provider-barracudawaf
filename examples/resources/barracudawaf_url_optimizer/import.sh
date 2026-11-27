@@ -1,0 +1,1 @@
+terraform import barracudawaf_url_optimizer.example example_service_name/url_optimizer_example

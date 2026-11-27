@@ -1,0 +1,1 @@
+terraform import barracudawaf_saml_identity_provider.example example_realm_name/saml_identity_provider_example

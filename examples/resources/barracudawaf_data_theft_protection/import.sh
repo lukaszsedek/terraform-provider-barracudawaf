@@ -1,0 +1,1 @@
+terraform import barracudawaf_data_theft_protection.example example_policy_name/data_theft_protection_example

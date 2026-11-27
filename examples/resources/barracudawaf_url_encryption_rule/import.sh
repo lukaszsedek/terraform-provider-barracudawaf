@@ -1,0 +1,1 @@
+terraform import barracudawaf_url_encryption_rule.example example_service_name/url_encryption_rule_example

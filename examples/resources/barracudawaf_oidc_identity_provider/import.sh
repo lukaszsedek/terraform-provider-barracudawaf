@@ -1,0 +1,1 @@
+terraform import barracudawaf_oidc_identity_provider.example example_realm_name/oidc_identity_provider_example

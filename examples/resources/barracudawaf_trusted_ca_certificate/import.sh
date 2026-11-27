@@ -1,0 +1,1 @@
+terraform import barracudawaf_trusted_ca_certificate.example trusted_ca_certificate_example

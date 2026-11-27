@@ -1,0 +1,1 @@
+terraform import barracudawaf_external_radius_service.example external_radius_service_example

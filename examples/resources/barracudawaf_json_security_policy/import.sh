@@ -1,0 +1,1 @@
+terraform import barracudawaf_json_security_policy.example json_security_policy_example

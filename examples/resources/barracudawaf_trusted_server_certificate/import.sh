@@ -1,0 +1,1 @@
+terraform import barracudawaf_trusted_server_certificate.example trusted_server_certificate_example

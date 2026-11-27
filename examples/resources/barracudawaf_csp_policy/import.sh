@@ -1,0 +1,1 @@
+terraform import barracudawaf_csp_policy.example example_service_name/example_rule_name/csp_policy_example

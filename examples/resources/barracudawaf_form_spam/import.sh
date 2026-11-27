@@ -1,0 +1,1 @@
+terraform import barracudawaf_form_spam.example example_service_name/form_spam_example

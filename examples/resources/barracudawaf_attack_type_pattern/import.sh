@@ -1,0 +1,1 @@
+terraform import barracudawaf_attack_type_pattern.example example_attack_data_type_name/attack_type_pattern_example

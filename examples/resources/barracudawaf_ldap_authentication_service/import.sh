@@ -1,0 +1,1 @@
+terraform import barracudawaf_ldap_authentication_service.example ldap_authentication_service_example

@@ -1,0 +1,1 @@
+terraform import barracudawaf_radius_authentication_service.example radius_authentication_service_example

@@ -1,0 +1,1 @@
+terraform import barracudawaf_geo_pool.example geo_pool_example

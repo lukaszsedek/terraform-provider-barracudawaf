@@ -1,0 +1,1 @@
+terraform import barracudawaf_bond.example bond_example

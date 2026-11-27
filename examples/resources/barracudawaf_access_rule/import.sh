@@ -1,0 +1,1 @@
+terraform import barracudawaf_access_rule.example example_service_name/access_rule_example

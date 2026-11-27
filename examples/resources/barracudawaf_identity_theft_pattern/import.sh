@@ -1,0 +1,1 @@
+terraform import barracudawaf_identity_theft_pattern.example example_identity_theft_data_type_name/identity_theft_pattern_example

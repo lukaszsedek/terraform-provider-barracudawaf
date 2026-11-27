@@ -1,0 +1,1 @@
+terraform import barracudawaf_parameter_optimizer.example example_service_name/parameter_optimizer_example

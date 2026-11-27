@@ -1,0 +1,1 @@
+terraform import barracudawaf_custom_attack_type.example custom_attack_type_example

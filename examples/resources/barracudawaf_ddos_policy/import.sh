@@ -1,0 +1,1 @@
+terraform import barracudawaf_ddos_policy.example example_service_name/ddos_policy_example

@@ -1,0 +1,1 @@
+terraform import barracudawaf_supply_chain_sub_resource_integrity.example example_service_name/example_rule_name/supply_chain_sub_resource_integrity_example

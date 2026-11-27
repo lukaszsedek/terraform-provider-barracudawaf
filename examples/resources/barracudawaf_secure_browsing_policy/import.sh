@@ -1,0 +1,1 @@
+terraform import barracudawaf_secure_browsing_policy.example example_service_name/secure_browsing_policy_example
