@@ -5,8 +5,9 @@ settings, ...) with Terraform through the official **REST API v3.2**. Built with
 [terraform-plugin-framework](https://github.com/hashicorp/terraform-plugin-framework); resources are generated from
 Barracuda's published OpenAPI specification, so coverage tracks the API instead of drifting from it.
 
-> **Status: v0.x, pre-release.** Unit and mock-server tests pass. It has **not yet been run against a real WAF 12.3**:
-> see [COMPATIBILITY.md](COMPATIBILITY.md) before using it on anything but a lab device.
+> **Status: v0.x, pre-release.** Tested against a real Barracuda WAF (see [Test status](#test-status)); 16 of the 169
+> resources are not exercised and a few have known gaps, all listed in [COMPATIBILITY.md](COMPATIBILITY.md).
+> Try it on a lab device before production.
 
 ## Quick start
 
@@ -44,12 +45,23 @@ Full reference: [docs/](docs/index.md). A larger example is in [examples/complet
 
 ## What is covered
 
-174 resources generated from `spec/v3.2`: 82 *collection* objects (create/read/update/delete/import, e.g. `barracudawaf_service`,
+169 resources generated from `spec/v3.2`: 79 *collection* objects (create/read/update/delete/import, e.g. `barracudawaf_service`,
 `barracudawaf_server`, `barracudawaf_content_rule`, `barracudawaf_security_policy`, `barracudawaf_trusted_server_certificate`) and
-92 *singleton* settings (e.g. `barracudawaf_service_ssl_security`, `barracudawaf_system_dns`).
+90 *singleton* settings (e.g. `barracudawaf_service_ssl_security`, `barracudawaf_system_dns`).
 Singletons always exist on the device: creating one adopts and updates it, destroying it only removes it from state.
 Not covered yet: 16 collections keyed by IP/network address, certificate file upload, logs/statistics, backups and import/export actions.
 See [COMPATIBILITY.md](COMPATIBILITY.md).
+
+## Test status
+
+| Suite | What it proves | Result |
+|-------|----------------|--------|
+| Unit + mock-WAF tests (`make test`, runs real Terraform) | client, engine, generator, lifecycle against an in-process fake | passing, `-race` |
+| Real-device acceptance run, every resource (`make testacc` / `scripts/runner.sh`) | create/update/import/destroy (collections), set+import (settings groups), read-only import (device-wide settings) | **153 passed, 0 failed, 16 skipped** of 169 |
+
+The 16 skipped resources need extra infrastructure (certificates, SAML, referenced objects) or could cut off management
+access, or have documented issues; the list and reasons are in [COMPATIBILITY.md](COMPATIBILITY.md). The device was a single
+lab VM; its firmware version was not recorded by the test run.
 
 ## Import
 

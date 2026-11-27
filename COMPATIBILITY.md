@@ -1,30 +1,52 @@
 # Compatibility and known gaps
 
-## Verified vs. assumed
+## What was verified, and against what
 
-| Area | Evidence | Verified on a real WAF 12.3? |
-|------|----------|------------------------------|
-| Login, token as Basic user, token refresh | Barracuda docs (REST API v3) + Barracuda's own Python scripts | No |
-| Endpoints, methods, request fields | Official Swagger files for firmware **11.0**, API v3.2 | No (12.3 may add/rename fields) |
-| Read shape `{"data":{name:{Group:{attr:v}}}}` | Barracuda's `waf-automation` scripts (services, ssl-security, servers) | No; flattened tolerantly |
-| Error body `{"error": ...}` | Barracuda's Python client | No; falls back to raw text |
-| Integers sent as strings (`"port":"80"`) | Barracuda's examples | No |
-| Behaviour of everything above | In-process mock WAF + real `terraform` | Mock only |
+Every generated resource is exercised against a **real Barracuda WAF** (a lab VM, REST API v3.2) by
+`internal/provider/acc_all_test.go` (`scripts/runner.sh` + `make testacc`):
 
-**Before production use** run `make testacc` against a lab 12.3 device and report differences (open an issue with the
-failing request/response, with secrets removed).
+- **Collections** (objects with a name): create -> update in place -> import -> destroy, with plan-is-empty and
+  import-equals-state checks, under a `tfacc` name prefix. Parent objects are created automatically.
+- **Settings below a service/policy/server**: set on a fixture object (one attribute is changed in place), then imported.
+- **Device-wide settings** (no parent, e.g. DNS, management access): **read-only import only**. They are never written by the tests.
+- The firmware version of the lab VM was **not recorded by the tests**; the spec itself is firmware 11.0. Differences in
+  your version show up as acceptance-test failures: please report them.
 
-## Known gaps / limitations
+Result of the last full run: see the "Test status" section of the README (numbers are written by the maintainer after each run).
 
-- Not generated (16 collections whose key is an IP/network, not a `name`): admin_ip_range, destination_nat, geoip allowed/blocked networks,
-  interface_route, jwt_public_keys, kerberos/ldap/radius/rsa domain servers, local_host, source_nat, static_route, trap_receiver, virtual_interface.
-  The spec does not say which body field carries the key; needs a device check.
-- Excluded on purpose: login/logout, logs, statistics, backups, import/export, firmware/Energize updates, certificate *file upload*
-  (multipart, not in the Swagger files).
-- Collection endpoints without a PUT in the spec (e.g. `local_users`, `network_acl`) force replacement on any change.
-- Attribute values are strings/integers as in the spec; list-valued fields are only modelled where listed in
-  `tools/specgen/overrides.json` (`service_ssl_security.domain`, `.sni_certificate`). Other multi-valued fields appear as comma-joined strings.
-- Required-ness comes from the spec; WAF-side cross-field validation errors are surfaced as API errors at apply time.
-- Singleton destroy does not reset the device to defaults.
-- Writes are serialized; large applies are slower than `-parallelism` suggests, by design (ADR 0003).
-- Changes made on the WAF GUI are picked up by `terraform plan` only for attributes present in the spec.
+## Resources that are not exercised (skipped) and why
+
+| Resource | Reason |
+|----------|--------|
+| `network_acl`, `network_vlan`, `bond`, `cluster`, `cluster_nodes`, `global_acl` | A wrong value can cut off management access or change clustering; never written on a shared device. Untested, use with care. |
+| `access_rule` | Needs a service that uses a SAML authentication service. |
+| `jwt_url_profile`, `secure_browsing_policy` | Need pre-existing referenced objects (JWT validator policy / credential server). |
+| `saml_identity_provider` | Needs a reachable identity-provider metadata URL. |
+| `oidc_identity_provider` | The WAF refuses to delete a primary identity provider until its service is deleted; `terraform destroy` of the provider alone fails until the service is removed. |
+| `server_ssl_policy`, `content_rule_server_ssl_policy`, `service_ssl_client_authentication`, `service_ssl_ocsp` | Need an HTTPS service with a certificate and SSL enabled. |
+| `supply_chain_sub_resource_integrity` | The spec places it under `/supply-chain-rules/{rule}` but the parent is created under `/client-side-protection`; the paths do not line up. |
+| `csp_policy` | **Known issue**: the object is not found after an in-place update (PUT). Create/read/import/destroy work; avoid changing attributes in place until investigated (use `-replace`). |
+| `url_optimizer` | **Known gap**: the accepted format of `start_token` is undocumented; no tried value was accepted by the WAF. |
+
+## Not provided
+
+- **Certificate upload** (`signed_certificate`, `trusted_ca_certificate`, `trusted_server_certificate`,
+  `signed_certificate_ocsp_stapling`) and `system_trusted_management_certificate`: they need multipart file upload (or are
+  write-only) and are not described by the Swagger files, so they are intentionally **not** generated.
+  `self_signed_certificate` works but is create-only (the WAF rejects `PUT`; any change recreates it).
+- 16 collections keyed by an IP/network instead of a name (admin_ip_range, destination_nat, geoip allowed/blocked networks,
+  interface_route, jwt_public_keys, kerberos/ldap/radius/rsa domain servers, local_host, source_nat, static_route,
+  trap_receiver, virtual_interface): the spec does not say which body field carries the key.
+- Logs, statistics, backups, import/export, firmware/Energize updates.
+
+## Behaviour you should know
+
+- **Only attributes you configure are sent on update.** Values the WAF computes are never echoed back (the WAF rejects e.g. an empty hostname).
+  Removing an attribute from the configuration does not reset it on the device.
+- **Settings groups are singletons**: `terraform destroy` removes them from state only; the device keeps its settings.
+- `service` does not read back `dps_enabled` (not returned by the API); it is ignored in import verification.
+- 89 attributes the WAF returns as JSON arrays are modelled as lists (derived from real responses); other multi-valued
+  fields, if any, appear as comma-joined strings. List order is whatever the WAF returns.
+- Writes are serialized (one at a time) because the WAF is not designed for parallel configuration changes.
+- Enum values are documented in descriptions but not validated client-side; the WAF is the validator and its message is shown.
+- Cross-field rules are enforced by the WAF only at apply time (e.g. an action that requires another attribute).

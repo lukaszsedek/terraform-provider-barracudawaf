@@ -107,7 +107,7 @@ func (e *accEnv) runSpec(t *testing.T, s engine.Spec) {
 	if upd == nil { // no enum to flip: change the first plain updatable attribute instead
 		for i := range s.Attrs {
 			a := s.Attrs[i]
-			if a.Update && !a.Required && a.TF != s.NameAttr && !a.Sensitive && a.Kind != engine.KindList && !e.noFlip(s.TypeName, a.TF) {
+			if a.Update && !a.Required && a.TF != s.NameAttr && !a.Sensitive && !e.noFlip(s.TypeName, a.TF) {
 				upd = &a
 				break
 			}
