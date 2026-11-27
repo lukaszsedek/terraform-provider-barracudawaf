@@ -54,7 +54,7 @@ cands=$(echo "$out" | sed -n 's/^WAF_CANDIDATE_IPS=//p')
 if [ -z "$ip" ]; then echo "Could not discover the WAF IP; re-run with it as 2nd argument."; exit 0; fi
 echo; echo "Acceptance test would create service 'tfaccNNNN' on $ip:8099 plus one server, then destroy both."
 read -r -p "Run it? [y/N] " yn
-[ "$yn" = y ] || { echo "skipped."; exit 0; }
+[[ "$yn" == [yY] ]] || { echo "skipped."; exit 0; }
 export BARRACUDAWAF_HOST=$host BARRACUDAWAF_PORT=$port BARRACUDAWAF_USERNAME=$user \
        BARRACUDAWAF_PASSWORD=$pw BARRACUDAWAF_INSECURE=true BARRACUDAWAF_ACC_IP=$ip
 TF_ACC=1 go test ./internal/provider -run TestAcc -v -count=1 -timeout 30m
