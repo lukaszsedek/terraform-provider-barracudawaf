@@ -27,7 +27,7 @@ resource "barracudawaf_service_instant_ssl" "example" {
 
 ### Optional
 
-- `secure_site_domain` (String) Secure Site Domain
+- `secure_site_domain` (List of String) Secure Site Domain
 - `sharepoint_rewrite_support` (String) SharePoint Rewrite Support Allowed values: `On`, `Off`.
 - `status` (String) Status Allowed values: `On`, `Off`.
 

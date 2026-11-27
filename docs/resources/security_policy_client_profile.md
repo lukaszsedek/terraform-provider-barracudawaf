@@ -28,7 +28,7 @@ resource "barracudawaf_security_policy_client_profile" "example" {
 ### Optional
 
 - `client_profile` (String) Enable Client Profile Validation Allowed values: `Yes`, `No`.
-- `exception_client_fingerprints` (String) Exceptions
+- `exception_client_fingerprints` (List of String) Exceptions
 - `high_risk_score` (Number) Bad Clients
 - `medium_risk_score` (Number) Suspicious Clients
 

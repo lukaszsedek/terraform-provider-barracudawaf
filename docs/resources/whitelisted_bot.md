@@ -15,7 +15,7 @@ Manages a Barracuda WAF whitelisted bot object (`/whitelisted-bots`).
 ```terraform
 resource "barracudawaf_whitelisted_bot" "example" {
   name = "whitelisted_bot_example"
-  user_agent = "example"
+  user_agent = ["example"]
 }
 ```
 
@@ -25,13 +25,13 @@ resource "barracudawaf_whitelisted_bot" "example" {
 ### Required
 
 - `name` (String) Parent Name
-- `user_agent` (String) User Agent
+- `user_agent` (List of String) User Agent
 
 ### Optional
 
-- `host` (String) Host
+- `host` (List of String) Host
 - `identifier` (String) Allow-list Identifier Allowed values: `Host`, `IP Addresses`.
-- `ip_address` (String) IP Addresses
+- `ip_address` (List of String) IP Addresses
 
 ### Read-Only
 

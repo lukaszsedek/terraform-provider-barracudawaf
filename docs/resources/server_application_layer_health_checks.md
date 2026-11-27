@@ -29,7 +29,7 @@ resource "barracudawaf_server_application_layer_health_checks" "example" {
 
 ### Optional
 
-- `additional_headers` (String) Additional Headers
+- `additional_headers` (List of String) Additional Headers
 - `domain` (String) Domain
 - `match_content_string` (String) Match content String
 - `method` (String) Method Allowed values: `GET`, `HEAD`, `POST`.

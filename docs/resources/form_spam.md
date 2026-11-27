@@ -33,8 +33,8 @@ resource "barracudawaf_form_spam" "example" {
 
 - `minimum_form_fill_time` (Number) Minimum Form Fill Time
 - `mode` (String) Mode Allowed values: `Learning`, `Passive`, `Active`.
-- `parameter_class` (String) Parameter Class Allowed values: `Login`, `Search`, `Password`, `Comments`, `Integer`, `Hex Number`, `Alpha`, `Alphanumeric`, `Email`, `String`, `Generic`, `No validation`.
-- `parameter_name` (String) Parameter Name
+- `parameter_class` (List of String) Parameter Class Allowed values: `Login`, `Search`, `Password`, `Comments`, `Integer`, `Hex Number`, `Alpha`, `Alphanumeric`, `Email`, `String`, `Generic`, `No validation`.
+- `parameter_name` (List of String) Parameter Name
 - `status` (String) Status Allowed values: `On`, `Off`.
 
 ### Read-Only

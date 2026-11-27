@@ -28,7 +28,7 @@ resource "barracudawaf_service_advanced_client_analysis" "example" {
 ### Optional
 
 - `advanced_analysis` (String) Advanced Analysis Allowed values: `Enable`, `Disable`.
-- `exclude_url_patterns` (String) Exclude URL Patterns
+- `exclude_url_patterns` (List of String) Exclude URL Patterns
 
 ### Read-Only
 

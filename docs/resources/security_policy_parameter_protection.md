@@ -29,14 +29,14 @@ resource "barracudawaf_security_policy_parameter_protection" "example" {
 
 - `allowed_file_upload_type` (String) Allowed File Upload Type Allowed values: `Extensions`, `Mime Types`.
 - `base64_decode_parameter_value` (String) Base64 Decode Parameter Value Allowed values: `Yes`, `No`.
-- `blocked_attack_types` (String) Blocked Attack Types Allowed values: `SQL Injection`, `OS Command Injection`, `Directory Traversal`, `Cross-Site Scripting`, `Remote File Inclusion`, `SQL Injection strict`, `OS Command Injection strict`, `Directory Traversal strict`, `Cross-Site Scripting strict`, `Remote File Inclusion strict`, `LDAP Injection`, `Python-PHP attacks`, `HTTP Specific Injection`, `Apache Struts attacks`, `Apache struts attacks strict`, `Spam URL List`.
-- `custom_blocked_attack_types` (String) Custom Blocked Attack Types
+- `blocked_attack_types` (List of String) Blocked Attack Types Allowed values: `SQL Injection`, `OS Command Injection`, `Directory Traversal`, `Cross-Site Scripting`, `Remote File Inclusion`, `SQL Injection strict`, `OS Command Injection strict`, `Directory Traversal strict`, `Cross-Site Scripting strict`, `Remote File Inclusion strict`, `LDAP Injection`, `Python-PHP attacks`, `HTTP Specific Injection`, `Apache Struts attacks`, `Apache struts attacks strict`, `Spam URL List`.
+- `custom_blocked_attack_types` (List of String) Custom Blocked Attack Types
 - `denied_metacharacters` (String) Denied Metacharacters
 - `enable` (String) Enable Parameter Protection Allowed values: `Yes`, `No`.
-- `exception_patterns` (String) Exception Patterns
-- `file_upload_extensions` (String) File Upload Extensions
-- `file_upload_mime_types` (String) File Upload Mime Types
-- `ignore_parameters` (String) Ignore Parameters
+- `exception_patterns` (List of String) Exception Patterns
+- `file_upload_extensions` (List of String) File Upload Extensions
+- `file_upload_mime_types` (List of String) File Upload Mime Types
+- `ignore_parameters` (List of String) Ignore Parameters
 - `maximum_instances` (Number) Maximum Instances
 - `maximum_parameter_value_length` (Number) Maximum Parameter Value Length
 - `maximum_upload_file_size` (Number) Maximum Upload File Size

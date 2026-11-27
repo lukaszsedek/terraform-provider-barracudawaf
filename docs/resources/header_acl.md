@@ -31,11 +31,11 @@ resource "barracudawaf_header_acl" "example" {
 
 ### Optional
 
-- `blocked_attack_types` (String) Blocked Attack Types Allowed values: `SQL Injection`, `OS Command Injection`, `Directory Traversal`, `Cross-Site Scripting`, `Remote File Inclusion`, `SQL Injection strict`, `OS Command Injection strict`, `Directory Traversal strict`, `Cross-Site Scripting strict`, `Remote File Inclusion strict`, `LDAP Injection`, `Python-PHP attacks`, `HTTP Specific Injection`, `Apache Struts attacks`, `Apache struts attacks strict`.
+- `blocked_attack_types` (List of String) Blocked Attack Types Allowed values: `SQL Injection`, `OS Command Injection`, `Directory Traversal`, `Cross-Site Scripting`, `Remote File Inclusion`, `SQL Injection strict`, `OS Command Injection strict`, `Directory Traversal strict`, `Cross-Site Scripting strict`, `Remote File Inclusion strict`, `LDAP Injection`, `Python-PHP attacks`, `HTTP Specific Injection`, `Apache Struts attacks`, `Apache struts attacks strict`.
 - `comments` (String) Comments
-- `custom_blocked_attack_types` (String) Custom Blocked Attack Types
+- `custom_blocked_attack_types` (List of String) Custom Blocked Attack Types
 - `denied_metachars` (String) Denied Metacharacters
-- `exception_patterns` (String) Exception Patterns
+- `exception_patterns` (List of String) Exception Patterns
 - `max_header_value_length` (Number) Max Header Value Length
 - `mode` (String) Mode Allowed values: `Active`, `Passive`.
 - `status` (String) Status Allowed values: `On`, `Off`.

@@ -27,13 +27,13 @@ resource "barracudawaf_security_policy_url_protection" "example" {
 
 ### Optional
 
-- `allowed_content_types` (String) Allowed Content Types
-- `allowed_methods` (String) Allowed Methods
-- `blocked_attack_types` (String) Blocked Attack Types Allowed values: `SQL Injection`, `OS Command Injection`, `Cross-Site Scripting`, `Remote File Inclusion`, `SQL Injection strict`, `OS Command Injection strict`, `Cross-Site Scripting strict`, `Remote File Inclusion strict`, `LDAP Injection`, `Python-PHP attacks`, `HTTP Specific Injection`, `Apache Struts attacks`, `Apache struts attacks strict`.
+- `allowed_content_types` (List of String) Allowed Content Types
+- `allowed_methods` (List of String) Allowed Methods
+- `blocked_attack_types` (List of String) Blocked Attack Types Allowed values: `SQL Injection`, `OS Command Injection`, `Cross-Site Scripting`, `Remote File Inclusion`, `SQL Injection strict`, `OS Command Injection strict`, `Cross-Site Scripting strict`, `Remote File Inclusion strict`, `LDAP Injection`, `Python-PHP attacks`, `HTTP Specific Injection`, `Apache Struts attacks`, `Apache struts attacks strict`.
 - `csrf_prevention` (String) CSRF Prevention Allowed values: `None`, `Forms`, `Forms and URLs`.
-- `custom_blocked_attack_types` (String) Custom Blocked Attack Types
+- `custom_blocked_attack_types` (List of String) Custom Blocked Attack Types
 - `enable` (String) Enable URL Protection Allowed values: `Enable`, `Disable`.
-- `exception_patterns` (String) Exception Patterns
+- `exception_patterns` (List of String) Exception Patterns
 - `max_content_length` (Number) Max Content Length
 - `max_parameters` (Number) Max Parameters
 - `maximum_parameter_name_length` (Number) Maximum Parameter Name Length

@@ -30,7 +30,7 @@ resource "barracudawaf_response_page" "example" {
 ### Optional
 
 - `body` (String) Body
-- `headers` (String) Headers
+- `headers` (List of String) Headers
 - `type` (String) Session Token Type Allowed values: `Error Pages`, `Captcha Pages`, `Access Control Pages`, `Other Pages`.
 
 ### Read-Only

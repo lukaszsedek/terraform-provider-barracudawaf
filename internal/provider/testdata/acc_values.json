@@ -108,11 +108,13 @@
     "_include": [
       "type",
       "endpoint",
-      "client_id"
+      "client_id",
+      "client_secret"
     ],
     "type": "External",
     "endpoint": "https://idp.example.com/introspect",
-    "client_id": "tfacc"
+    "client_id": "tfacc",
+    "client_secret": "Tfacc#Pass12345"
   },
   "barracudawaf_jwt_url_profile": {
     "_skip": "needs an existing JWT validator policy as validator_policy"
@@ -288,5 +290,10 @@
       "value_class"
     ],
     "value_class": "String"
+  },
+  "barracudawaf_vsite": {
+    "_noflip": [
+      "active_on"
+    ]
   }
 }

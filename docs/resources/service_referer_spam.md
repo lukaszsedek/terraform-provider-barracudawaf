@@ -27,8 +27,8 @@ resource "barracudawaf_service_referer_spam" "example" {
 
 ### Optional
 
-- `custom_blocked_patterns` (String) Custom Blocked Attack Types
-- `exception_patterns` (String) Exception Patterns
+- `custom_blocked_patterns` (List of String) Custom Blocked Attack Types
+- `exception_patterns` (List of String) Exception Patterns
 - `status` (String) Status Allowed values: `On`, `Off`.
 
 ### Read-Only

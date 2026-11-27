@@ -29,7 +29,7 @@ resource "barracudawaf_local_users" "example" {
 
 ### Optional
 
-- `user_groups` (String) User Groups Changing this recreates the resource.
+- `user_groups` (List of String) User Groups Changing this recreates the resource.
 
 ### Read-Only
 

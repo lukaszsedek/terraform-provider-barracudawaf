@@ -30,8 +30,8 @@ resource "barracudawaf_security_policy_cookie_security" "example" {
 - `allow_unrecognized_cookies` (String) Allow Unrecognized Cookies Allowed values: `Never`, `Always`, `Custom`.
 - `cookie_max_age` (Number) Cookie Max Age
 - `cookie_replay_protection_type` (String) Cookie Replay Protection Type Allowed values: `none`, `IP`, `Custom Headers`, `IP and Custom Headers`.
-- `cookies_exempted` (String) Cookies Exempted
-- `custom_headers` (String) Custom Headers
+- `cookies_exempted` (List of String) Cookies Exempted
+- `custom_headers` (List of String) Custom Headers
 - `days_allowed` (String) Days Allowed
 - `http_only` (String) HTTP Only Allowed values: `Yes`, `No`.
 - `same_site` (String) The SameSite attribute of the Set-Cookie HTTP response header allows you to declare if your cookie should be restricted to a first-party or same-site context. It can take three values - Lax, Strict or None. Allowed values: `Dont Add`, `Lax`, `Strict`, `None`.

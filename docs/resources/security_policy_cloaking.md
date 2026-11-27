@@ -28,8 +28,8 @@ resource "barracudawaf_security_policy_cloaking" "example" {
 ### Optional
 
 - `filter_response_header` (String) Filter Response Header Allowed values: `Yes`, `No`.
-- `headers_to_filter` (String) Headers to Filter
-- `return_codes_to_exempt` (String) Return Codes to Exempt
+- `headers_to_filter` (List of String) Headers to Filter
+- `return_codes_to_exempt` (List of String) Return Codes to Exempt
 - `suppress_return_code` (String) Suppress Return Code Allowed values: `Yes`, `No`.
 
 ### Read-Only

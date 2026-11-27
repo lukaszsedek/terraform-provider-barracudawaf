@@ -834,7 +834,7 @@
    {
     "api": "access-rules",
     "tf": "access_rules",
-    "kind": "string",
+    "kind": "list",
     "description": "Access Rules",
     "create": true,
     "update": true
@@ -855,7 +855,7 @@
    {
     "api": "allowed-groups",
     "tf": "allowed_groups",
-    "kind": "string",
+    "kind": "list",
     "description": "Allowed Groups",
     "create": true,
     "update": true
@@ -863,7 +863,7 @@
    {
     "api": "allowed-users",
     "tf": "allowed_users",
-    "kind": "string",
+    "kind": "list",
     "description": "Allowed Users",
     "create": true,
     "update": true
@@ -1488,7 +1488,7 @@
    {
     "api": "file-extensions",
     "tf": "file_extensions",
-    "kind": "string",
+    "kind": "list",
     "description": "File Extensions",
     "update": true
    },
@@ -1576,7 +1576,7 @@
    {
     "api": "rg-recaptcha-domain",
     "tf": "rg_recaptcha_domain",
-    "kind": "string",
+    "kind": "list",
     "description": "Domain",
     "update": true
    },
@@ -1628,7 +1628,7 @@
    {
     "api": "content-types",
     "tf": "content_types",
-    "kind": "string",
+    "kind": "list",
     "description": "Content Types",
     "update": true
    },
@@ -1973,7 +1973,7 @@
    {
     "api": "additional-headers",
     "tf": "additional_headers",
-    "kind": "string",
+    "kind": "list",
     "description": "Additional Headers",
     "update": true
    },
@@ -3200,7 +3200,7 @@
    {
     "api": "blocked-attack-types",
     "tf": "blocked_attack_types",
-    "kind": "string",
+    "kind": "list",
     "description": "Blocked Attack Types Allowed values: `SQL Injection`, `OS Command Injection`, `Directory Traversal`, `Cross-Site Scripting`, `Remote File Inclusion`, `SQL Injection strict`, `OS Command Injection strict`, `Directory Traversal strict`, `Cross-Site Scripting strict`, `Remote File Inclusion strict`, `LDAP Injection`, `Python-PHP attacks`, `HTTP Specific Injection`, `Apache Struts attacks`, `Apache struts attacks strict`, `Spam URL List`.",
     "create": true,
     "update": true,
@@ -3227,7 +3227,7 @@
    {
     "api": "custom-blocked-attack-types",
     "tf": "custom_blocked_attack_types",
-    "kind": "string",
+    "kind": "list",
     "description": "Custom Blocked Attack Types",
     "create": true,
     "update": true
@@ -3856,7 +3856,7 @@
    {
     "api": "parameter-class",
     "tf": "parameter_class",
-    "kind": "string",
+    "kind": "list",
     "description": "Parameter Class Allowed values: `Login`, `Search`, `Password`, `Comments`, `Integer`, `Hex Number`, `Alpha`, `Alphanumeric`, `Email`, `String`, `Generic`, `No validation`.",
     "create": true,
     "update": true,
@@ -3879,7 +3879,7 @@
    {
     "api": "parameter-name",
     "tf": "parameter_name",
-    "kind": "string",
+    "kind": "list",
     "description": "Parameter Name",
     "create": true,
     "update": true
@@ -4095,7 +4095,7 @@
    {
     "api": "blocked-attack-types",
     "tf": "blocked_attack_types",
-    "kind": "string",
+    "kind": "list",
     "description": "Blocked Attack Types Allowed values: `SQL Injection`, `OS Command Injection`, `Directory Traversal`, `Cross-Site Scripting`, `Remote File Inclusion`, `SQL Injection strict`, `OS Command Injection strict`, `Directory Traversal strict`, `Cross-Site Scripting strict`, `Remote File Inclusion strict`, `LDAP Injection`, `Python-PHP attacks`, `HTTP Specific Injection`, `Apache Struts attacks`, `Apache struts attacks strict`.",
     "create": true,
     "update": true,
@@ -4129,7 +4129,7 @@
    {
     "api": "custom-blocked-attack-types",
     "tf": "custom_blocked_attack_types",
-    "kind": "string",
+    "kind": "list",
     "description": "Custom Blocked Attack Types",
     "create": true,
     "update": true
@@ -4145,7 +4145,7 @@
    {
     "api": "exception-patterns",
     "tf": "exception_patterns",
-    "kind": "string",
+    "kind": "list",
     "description": "Exception Patterns",
     "create": true,
     "update": true
@@ -4632,7 +4632,7 @@
    {
     "api": "exception-patterns",
     "tf": "exception_patterns",
-    "kind": "string",
+    "kind": "list",
     "description": "Exception Patterns",
     "create": true,
     "update": true
@@ -4779,7 +4779,7 @@
    {
     "api": "allowed-content-types",
     "tf": "allowed_content_types",
-    "kind": "string",
+    "kind": "list",
     "description": "Inspect Mime Types",
     "create": true,
     "update": true
@@ -4795,7 +4795,7 @@
    {
     "api": "exception-patterns",
     "tf": "exception_patterns",
-    "kind": "string",
+    "kind": "list",
     "description": "Exception Patterns",
     "create": true,
     "update": true
@@ -4812,7 +4812,7 @@
    {
     "api": "ignore-keys",
     "tf": "ignore_keys",
-    "kind": "string",
+    "kind": "list",
     "description": "Ignore Keys",
     "create": true,
     "update": true
@@ -4832,7 +4832,7 @@
    {
     "api": "method",
     "tf": "method",
-    "kind": "string",
+    "kind": "list",
     "description": "Methods",
     "required": true,
     "create": true,
@@ -5299,7 +5299,7 @@
    {
     "api": "user-groups",
     "tf": "user_groups",
-    "kind": "string",
+    "kind": "list",
     "description": "User Groups",
     "create": true
    }
@@ -6046,7 +6046,7 @@
    {
     "api": "exception-patterns",
     "tf": "exception_patterns",
-    "kind": "string",
+    "kind": "list",
     "description": "Exception Patterns",
     "create": true,
     "update": true
@@ -6054,7 +6054,7 @@
    {
     "api": "file-upload-extensions",
     "tf": "file_upload_extensions",
-    "kind": "string",
+    "kind": "list",
     "description": "File Upload Extensions",
     "create": true,
     "update": true
@@ -6062,7 +6062,7 @@
    {
     "api": "file-upload-mime-types",
     "tf": "file_upload_mime_types",
-    "kind": "string",
+    "kind": "list",
     "description": "File Upload Mime Types",
     "create": true,
     "update": true
@@ -6197,7 +6197,7 @@
    {
     "api": "values",
     "tf": "values",
-    "kind": "string",
+    "kind": "list",
     "description": "Values",
     "create": true,
     "update": true
@@ -6488,7 +6488,7 @@
    {
     "api": "headers",
     "tf": "headers",
-    "kind": "string",
+    "kind": "list",
     "description": "Headers",
     "create": true,
     "update": true
@@ -6857,7 +6857,7 @@
    {
     "api": "exception-client-fingerprints",
     "tf": "exception_client_fingerprints",
-    "kind": "string",
+    "kind": "list",
     "description": "Exceptions",
     "update": true
    },
@@ -6904,14 +6904,14 @@
    {
     "api": "headers-to-filter",
     "tf": "headers_to_filter",
-    "kind": "string",
+    "kind": "list",
     "description": "Headers to Filter",
     "update": true
    },
    {
     "api": "return-codes-to-exempt",
     "tf": "return_codes_to_exempt",
-    "kind": "string",
+    "kind": "list",
     "description": "Return Codes to Exempt",
     "update": true
    },
@@ -6978,14 +6978,14 @@
    {
     "api": "cookies-exempted",
     "tf": "cookies_exempted",
-    "kind": "string",
+    "kind": "list",
     "description": "Cookies Exempted",
     "update": true
    },
    {
     "api": "custom-headers",
     "tf": "custom_headers",
-    "kind": "string",
+    "kind": "list",
     "description": "Custom Headers",
     "update": true
    },
@@ -7088,7 +7088,7 @@
    {
     "api": "blocked-attack-types",
     "tf": "blocked_attack_types",
-    "kind": "string",
+    "kind": "list",
     "description": "Blocked Attack Types Allowed values: `SQL Injection`, `OS Command Injection`, `Directory Traversal`, `Cross-Site Scripting`, `Remote File Inclusion`, `SQL Injection strict`, `OS Command Injection strict`, `Directory Traversal strict`, `Cross-Site Scripting strict`, `Remote File Inclusion strict`, `LDAP Injection`, `Python-PHP attacks`, `HTTP Specific Injection`, `Apache Struts attacks`, `Apache struts attacks strict`, `Spam URL List`.",
     "update": true,
     "example": "SQL Injection",
@@ -7114,7 +7114,7 @@
    {
     "api": "custom-blocked-attack-types",
     "tf": "custom_blocked_attack_types",
-    "kind": "string",
+    "kind": "list",
     "description": "Custom Blocked Attack Types",
     "update": true
    },
@@ -7140,28 +7140,28 @@
    {
     "api": "exception-patterns",
     "tf": "exception_patterns",
-    "kind": "string",
+    "kind": "list",
     "description": "Exception Patterns",
     "update": true
    },
    {
     "api": "file-upload-extensions",
     "tf": "file_upload_extensions",
-    "kind": "string",
+    "kind": "list",
     "description": "File Upload Extensions",
     "update": true
    },
    {
     "api": "file-upload-mime-types",
     "tf": "file_upload_mime_types",
-    "kind": "string",
+    "kind": "list",
     "description": "File Upload Mime Types",
     "update": true
    },
    {
     "api": "ignore-parameters",
     "tf": "ignore_parameters",
-    "kind": "string",
+    "kind": "list",
     "description": "Ignore Parameters",
     "update": true
    },
@@ -7434,21 +7434,21 @@
    {
     "api": "allowed-content-types",
     "tf": "allowed_content_types",
-    "kind": "string",
+    "kind": "list",
     "description": "Allowed Content Types",
     "update": true
    },
    {
     "api": "allowed-methods",
     "tf": "allowed_methods",
-    "kind": "string",
+    "kind": "list",
     "description": "Allowed Methods",
     "update": true
    },
    {
     "api": "blocked-attack-types",
     "tf": "blocked_attack_types",
-    "kind": "string",
+    "kind": "list",
     "description": "Blocked Attack Types Allowed values: `SQL Injection`, `OS Command Injection`, `Cross-Site Scripting`, `Remote File Inclusion`, `SQL Injection strict`, `OS Command Injection strict`, `Cross-Site Scripting strict`, `Remote File Inclusion strict`, `LDAP Injection`, `Python-PHP attacks`, `HTTP Specific Injection`, `Apache Struts attacks`, `Apache struts attacks strict`.",
     "update": true,
     "example": "SQL Injection",
@@ -7484,7 +7484,7 @@
    {
     "api": "custom-blocked-attack-types",
     "tf": "custom_blocked_attack_types",
-    "kind": "string",
+    "kind": "list",
     "description": "Custom Blocked Attack Types",
     "update": true
    },
@@ -7503,7 +7503,7 @@
    {
     "api": "exception-patterns",
     "tf": "exception_patterns",
-    "kind": "string",
+    "kind": "list",
     "description": "Exception Patterns",
     "update": true
    },
@@ -7643,7 +7643,7 @@
    {
     "api": "san-certificate",
     "tf": "san_certificate",
-    "kind": "string",
+    "kind": "list",
     "description": "san certificate",
     "create": true
    },
@@ -7849,7 +7849,7 @@
    {
     "api": "additional-headers",
     "tf": "additional_headers",
-    "kind": "string",
+    "kind": "list",
     "description": "Additional Headers",
     "update": true
    },
@@ -8405,21 +8405,21 @@
    {
     "api": "content-types",
     "tf": "content_types",
-    "kind": "string",
+    "kind": "list",
     "description": "Content Types",
     "update": true
    },
    {
     "api": "ignore-parameters",
     "tf": "ignore_parameters",
-    "kind": "string",
+    "kind": "list",
     "description": "Ignore Parameters",
     "update": true
    },
    {
     "api": "navigation-parameters",
     "tf": "navigation_parameters",
-    "kind": "string",
+    "kind": "list",
     "description": "Navigation Params",
     "update": true
    },
@@ -8502,7 +8502,7 @@
    {
     "api": "exclude-url-patterns",
     "tf": "exclude_url_patterns",
-    "kind": "string",
+    "kind": "list",
     "description": "Exclude URL Patterns",
     "update": true
    }
@@ -8523,7 +8523,7 @@
    {
     "api": "accept-list",
     "tf": "accept_list",
-    "kind": "string",
+    "kind": "list",
     "description": "Accept List",
     "update": true
    },
@@ -8542,7 +8542,7 @@
    {
     "api": "ddos-exception-list",
     "tf": "ddos_exception_list",
-    "kind": "string",
+    "kind": "list",
     "description": "DDoS Exception List",
     "update": true
    },
@@ -8652,7 +8652,7 @@
    {
     "api": "proxy-list",
     "tf": "proxy_list",
-    "kind": "string",
+    "kind": "list",
     "description": "Proxy list",
     "update": true
    },
@@ -8716,7 +8716,7 @@
    {
     "api": "attribute-format",
     "tf": "attribute_format",
-    "kind": "string",
+    "kind": "list",
     "description": "Format Allowed values: `URI`, `Basic`, `Unspecified`.",
     "update": true,
     "example": "URI",
@@ -8729,21 +8729,21 @@
    {
     "api": "attribute-id",
     "tf": "attribute_id",
-    "kind": "string",
+    "kind": "list",
     "description": "Attribute",
     "update": true
    },
    {
     "api": "attribute-name",
     "tf": "attribute_name",
-    "kind": "string",
+    "kind": "list",
     "description": "Attribute",
     "update": true
    },
    {
     "api": "attribute-type",
     "tf": "attribute_type",
-    "kind": "string",
+    "kind": "list",
     "description": "Type Allowed values: `String`, `Scoped`, `NameID`.",
     "update": true,
     "example": "String",
@@ -9104,14 +9104,14 @@
    {
     "api": "openidc-attribute-name",
     "tf": "openidc_attribute_name",
-    "kind": "string",
+    "kind": "list",
     "description": "lid_45961",
     "update": true
    },
    {
     "api": "openidc-local-id",
     "tf": "openidc_local_id",
-    "kind": "string",
+    "kind": "list",
     "description": "lid_45962",
     "update": true
    },
@@ -9406,7 +9406,7 @@
    {
     "api": "file-extensions",
     "tf": "file_extensions",
-    "kind": "string",
+    "kind": "list",
     "description": "File Extensions",
     "update": true
    },
@@ -9477,7 +9477,7 @@
    {
     "api": "recaptcha-domain",
     "tf": "recaptcha_domain",
-    "kind": "string",
+    "kind": "list",
     "description": "Domain",
     "update": true
    },
@@ -9572,14 +9572,14 @@
    {
     "api": "exception-patterns",
     "tf": "exception_patterns",
-    "kind": "string",
+    "kind": "list",
     "description": "Exception Patterns",
     "update": true
    },
    {
     "api": "parameter",
     "tf": "parameter",
-    "kind": "string",
+    "kind": "list",
     "description": "Parameter",
     "update": true
    }
@@ -9600,7 +9600,7 @@
    {
     "api": "content-types",
     "tf": "content_types",
-    "kind": "string",
+    "kind": "list",
     "description": "Content Types",
     "update": true
    },
@@ -9764,7 +9764,7 @@
    {
     "api": "allowed-verbs",
     "tf": "allowed_verbs",
-    "kind": "string",
+    "kind": "list",
     "description": "FTP Allowed Verbs",
     "update": true
    },
@@ -9790,7 +9790,7 @@
    {
     "api": "pasv-ports",
     "tf": "pasv_ports",
-    "kind": "string",
+    "kind": "list",
     "description": "PASV Ports",
     "update": true
    }
@@ -9835,7 +9835,7 @@
    {
     "api": "secure-site-domain",
     "tf": "secure_site_domain",
-    "kind": "string",
+    "kind": "list",
     "description": "Secure Site Domain",
     "update": true
    },
@@ -10207,14 +10207,14 @@
    {
     "api": "custom-blocked-patterns",
     "tf": "custom_blocked_patterns",
-    "kind": "string",
+    "kind": "list",
     "description": "Custom Blocked Attack Types",
     "update": true
    },
    {
     "api": "exception-patterns",
     "tf": "exception_patterns",
-    "kind": "string",
+    "kind": "list",
     "description": "Exception Patterns",
     "update": true
    },
@@ -10275,7 +10275,7 @@
    {
     "api": "identifiers",
     "tf": "identifiers",
-    "kind": "string",
+    "kind": "list",
     "description": "Session Identifiers Allowed values: `ASP-DOT-NET-session`, `ColdFusion-session`, `J2EE-session`, `J2EE-JSESSIONID-Cookie-session`, `J2EE-JSESSIONID-URL-session`, `JWS-ID-session`, `PHPSESSID-session`, `PHPSESSIONID-session`, `PHP-BB-MYSQL-session`, `ASPSESSIONID-session`, `SAP-session`.",
     "update": true,
     "example": "ASP-DOT-NET-session",
@@ -10697,7 +10697,7 @@
    {
     "api": "override-ciphers-ssl3",
     "tf": "override_ciphers_ssl3",
-    "kind": "string",
+    "kind": "list",
     "description": "Override ciphers for SSL 3.0 Allowed values: `DHE-RSA-AES256-SHA`, `DHE-RSA-AES128-SHA`, `AES256-SHA`, `AES128-SHA`.",
     "update": true,
     "example": "DHE-RSA-AES256-SHA",
@@ -10711,14 +10711,14 @@
    {
     "api": "override-ciphers-tls-1",
     "tf": "override_ciphers_tls_1",
-    "kind": "string",
+    "kind": "list",
     "description": "Override ciphers for TLS 1.0",
     "update": true
    },
    {
     "api": "override-ciphers-tls-1-1",
     "tf": "override_ciphers_tls_1_1",
-    "kind": "string",
+    "kind": "list",
     "description": "Override ciphers for TLS 1.1 Allowed values: `ECDHE-ECDSA-AES256-SHA`, `ECDHE-RSA-AES256-SHA`, `DHE-RSA-AES256-SHA`, `ECDHE-ECDSA-AES128-SHA`, `ECDHE-RSA-AES128-SHA`, `DHE-RSA-AES128-SHA`, `AES256-SHA`, `AES128-SHA`.",
     "update": true,
     "example": "ECDHE-ECDSA-AES256-SHA",
@@ -10736,7 +10736,7 @@
    {
     "api": "override-ciphers-tls-1-2",
     "tf": "override_ciphers_tls_1_2",
-    "kind": "string",
+    "kind": "list",
     "description": "Override ciphers for TLS 1.2 Allowed values: `ECDHE-ECDSA-AES256-GCM-SHA384`, `ECDHE-RSA-AES256-GCM-SHA384`, `DHE-RSA-AES256-GCM-SHA384`, `ECDHE-ECDSA-CHACHA20-POLY1305`, `ECDHE-RSA-CHACHA20-POLY1305`, `DHE-RSA-CHACHA20-POLY1305`, `ECDHE-ECDSA-AES128-GCM-SHA256`, `ECDHE-RSA-AES128-GCM-SHA256`, `DHE-RSA-AES128-GCM-SHA256`, `ECDHE-ECDSA-AES256-SHA384`, `ECDHE-RSA-AES256-SHA384`, `DHE-RSA-AES256-SHA256`, `ECDHE-ECDSA-AES128-SHA256`, `ECDHE-RSA-AES128-SHA256`, `DHE-RSA-AES128-SHA256`, `ECDHE-ECDSA-AES256-SHA`, `ECDHE-RSA-AES256-SHA`, `DHE-RSA-AES256-SHA`, `ECDHE-ECDSA-AES128-SHA`, `ECDHE-RSA-AES128-SHA`, `DHE-RSA-AES128-SHA`, `AES256-GCM-SHA384`, `AES128-GCM-SHA256`, `AES256-SHA256`, `AES128-SHA256`, `AES256-SHA`, `AES128-SHA`.",
     "update": true,
     "example": "ECDHE-ECDSA-AES256-GCM-SHA384",
@@ -10773,7 +10773,7 @@
    {
     "api": "override-ciphers-tls-1-3",
     "tf": "override_ciphers_tls_1_3",
-    "kind": "string",
+    "kind": "list",
     "description": "Override ciphers for TLS 1.3 Allowed values: `TLS_AES_256_GCM_SHA384`, `TLS_CHACHA20_POLY1305_SHA256`, `TLS_AES_128_GCM_SHA256`.",
     "update": true,
     "example": "TLS_AES_256_GCM_SHA384",
@@ -10786,7 +10786,7 @@
    {
     "api": "selected-ciphers",
     "tf": "selected_ciphers",
-    "kind": "string",
+    "kind": "list",
     "description": "Selected Ciphers Allowed values: `TLS_AES_256_GCM_SHA384`, `TLS_CHACHA20_POLY1305_SHA256`, `TLS_AES_128_GCM_SHA256`, `ECDHE-ECDSA-AES256-GCM-SHA384`, `ECDHE-RSA-AES256-GCM-SHA384`, `DHE-RSA-AES256-GCM-SHA384`, `ECDHE-ECDSA-CHACHA20-POLY1305`, `ECDHE-RSA-CHACHA20-POLY1305`, `DHE-RSA-CHACHA20-POLY1305`, `ECDHE-ECDSA-AES256-CCM8`, `ECDHE-ECDSA-AES256-CCM`, `DHE-RSA-AES256-CCM8`, `DHE-RSA-AES256-CCM`, `ECDHE-ECDSA-ARIA256-GCM-SHA384`, `ECDHE-ARIA256-GCM-SHA384`, `DHE-RSA-ARIA256-GCM-SHA384`, `ECDHE-ECDSA-AES256-SHA384`, `ECDHE-RSA-AES256-SHA384`, `DHE-RSA-AES256-SHA256`, `ECDHE-ECDSA-CAMELLIA256-SHA384`, `ECDHE-RSA-CAMELLIA256-SHA384`, `DHE-RSA-CAMELLIA256-SHA256`, `ECDHE-ECDSA-AES256-SHA`, `ECDHE-RSA-AES256-SHA`, `DHE-RSA-AES256-SHA`, `DHE-RSA-CAMELLIA256-SHA`, `AES256-GCM-SHA384`, `AES256-CCM8`, `AES256-CCM`, `ARIA256-GCM-SHA384`, `AES256-SHA256`, `CAMELLIA256-SHA256`, `AES256-SHA`, `CAMELLIA256-SHA`, `ECDHE-ECDSA-AES128-GCM-SHA256`, `ECDHE-RSA-AES128-GCM-SHA256`, `DHE-RSA-AES128-GCM-SHA256`, `ECDHE-ECDSA-AES128-CCM8`, `ECDHE-ECDSA-AES128-CCM`, `DHE-RSA-AES128-CCM8`, `DHE-RSA-AES128-CCM`, `ECDHE-ECDSA-ARIA128-GCM-SHA256`, `ECDHE-ARIA128-GCM-SHA256`, `DHE-RSA-ARIA128-GCM-SHA256`, `ECDHE-ECDSA-AES128-SHA256`, `ECDHE-RSA-AES128-SHA256`, `DHE-RSA-AES128-SHA256`, `ECDHE-ECDSA-CAMELLIA128-SHA256`, `ECDHE-RSA-CAMELLIA128-SHA256`, `DHE-RSA-CAMELLIA128-SHA256`, `ECDHE-ECDSA-AES128-SHA`, `ECDHE-RSA-AES128-SHA`, `DHE-RSA-AES128-SHA`, `DHE-RSA-CAMELLIA128-SHA`, `AES128-GCM-SHA256`, `AES128-CCM8`, `AES128-CCM`, `ARIA128-GCM-SHA256`, `AES128-SHA256`, `CAMELLIA128-SHA256`, `AES128-SHA`, `CAMELLIA128-SHA`.",
     "update": true,
     "example": "TLS_AES_256_GCM_SHA384",
@@ -10868,7 +10868,7 @@
    {
     "api": "sni-ecdsa-certificate",
     "tf": "sni_ecdsa_certificate",
-    "kind": "string",
+    "kind": "list",
     "description": "Domain ECDSA Certificate Allowed values: ``.",
     "update": true,
     "enum": [
@@ -10945,21 +10945,21 @@
    {
     "api": "allowed-domains",
     "tf": "allowed_domains",
-    "kind": "string",
+    "kind": "list",
     "description": "Allowed Domains",
     "update": true
    },
    {
     "api": "exclude-url-patterns",
     "tf": "exclude_url_patterns",
-    "kind": "string",
+    "kind": "list",
     "description": "Exclude URL Patterns",
     "update": true
    },
    {
     "api": "include-url-patterns",
     "tf": "include_url_patterns",
-    "kind": "string",
+    "kind": "list",
     "description": "Include URL Patterns",
     "update": true
    },
@@ -24307,7 +24307,7 @@
    {
     "api": "allowed-content-types",
     "tf": "allowed_content_types",
-    "kind": "string",
+    "kind": "list",
     "description": "Allowed Content Types",
     "create": true,
     "update": true
@@ -24315,7 +24315,7 @@
    {
     "api": "allowed-methods",
     "tf": "allowed_methods",
-    "kind": "string",
+    "kind": "list",
     "description": "Allowed Methods",
     "create": true,
     "update": true
@@ -24323,7 +24323,7 @@
    {
     "api": "blocked-attack-types",
     "tf": "blocked_attack_types",
-    "kind": "string",
+    "kind": "list",
     "description": "Blocked Attack Types Allowed values: `SQL Injection`, `OS Command Injection`, `Cross-Site Scripting`, `Remote File Inclusion`, `SQL Injection strict`, `OS Command Injection strict`, `Cross-Site Scripting strict`, `Remote File Inclusion strict`, `LDAP Injection`, `Python-PHP attacks`, `HTTP Specific Injection`, `Apache Struts attacks`, `Apache struts attacks strict`.",
     "create": true,
     "update": true,
@@ -24369,7 +24369,7 @@
    {
     "api": "custom-blocked-attack-types",
     "tf": "custom_blocked_attack_types",
-    "kind": "string",
+    "kind": "list",
     "description": "Custom Blocked Attack Types",
     "create": true,
     "update": true
@@ -24385,7 +24385,7 @@
    {
     "api": "exception-patterns",
     "tf": "exception_patterns",
-    "kind": "string",
+    "kind": "list",
     "description": "Exception Patterns",
     "create": true,
     "update": true
@@ -24477,7 +24477,7 @@
    {
     "api": "referrers-for-the-url-profile",
     "tf": "referrers_for_the_url_profile",
-    "kind": "string",
+    "kind": "list",
     "description": "Referrers for the URL Profile",
     "create": true,
     "update": true
@@ -24970,7 +24970,7 @@
    {
     "api": "allow-origins",
     "tf": "allow_origins",
-    "kind": "string",
+    "kind": "list",
     "description": "Allowed Origin URI",
     "update": true
    }
@@ -25031,7 +25031,7 @@
    {
     "api": "host",
     "tf": "host",
-    "kind": "string",
+    "kind": "list",
     "description": "Host",
     "create": true,
     "update": true
@@ -25052,7 +25052,7 @@
    {
     "api": "ip-address",
     "tf": "ip_address",
-    "kind": "string",
+    "kind": "list",
     "description": "IP Addresses",
     "create": true,
     "update": true
@@ -25068,7 +25068,7 @@
    {
     "api": "user-agent",
     "tf": "user_agent",
-    "kind": "string",
+    "kind": "list",
     "description": "User Agent",
     "required": true,
     "create": true,

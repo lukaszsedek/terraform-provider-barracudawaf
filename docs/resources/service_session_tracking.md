@@ -28,7 +28,7 @@ resource "barracudawaf_service_session_tracking" "example" {
 ### Optional
 
 - `exception_clients` (String) Exception Clients
-- `identifiers` (String) Session Identifiers Allowed values: `ASP-DOT-NET-session`, `ColdFusion-session`, `J2EE-session`, `J2EE-JSESSIONID-Cookie-session`, `J2EE-JSESSIONID-URL-session`, `JWS-ID-session`, `PHPSESSID-session`, `PHPSESSIONID-session`, `PHP-BB-MYSQL-session`, `ASPSESSIONID-session`, `SAP-session`.
+- `identifiers` (List of String) Session Identifiers Allowed values: `ASP-DOT-NET-session`, `ColdFusion-session`, `J2EE-session`, `J2EE-JSESSIONID-Cookie-session`, `J2EE-JSESSIONID-URL-session`, `JWS-ID-session`, `PHPSESSID-session`, `PHPSESSIONID-session`, `PHP-BB-MYSQL-session`, `ASPSESSIONID-session`, `SAP-session`.
 - `max_interval` (Number) Counting Criterion
 - `max_sessions_per_ip` (Number) New Session Count
 - `status` (String) Status Allowed values: `On`, `Off`.

@@ -38,7 +38,7 @@ resource "barracudawaf_self_signed_certificate" "example" {
 - `key_type` (String) Select Key Type: Allowed values: `RSA`, `ECDSA`. Changing this recreates the resource.
 - `organization_name` (String) Organization Name Changing this recreates the resource.
 - `organizational_unit` (String) Organizational Unit Name Changing this recreates the resource.
-- `san_certificate` (String) san certificate Changing this recreates the resource.
+- `san_certificate` (List of String) san certificate Changing this recreates the resource.
 - `state` (String) State or Province Changing this recreates the resource.
 
 ### Read-Only

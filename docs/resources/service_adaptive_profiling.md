@@ -27,9 +27,9 @@ resource "barracudawaf_service_adaptive_profiling" "example" {
 
 ### Optional
 
-- `content_types` (String) Content Types
-- `ignore_parameters` (String) Ignore Parameters
-- `navigation_parameters` (String) Navigation Params
+- `content_types` (List of String) Content Types
+- `ignore_parameters` (List of String) Ignore Parameters
+- `navigation_parameters` (List of String) Navigation Params
 - `request_learning` (String) Request Learning Allowed values: `Successes and Redirects`, `Successes Only`, `Trusted`, `None`.
 - `response_learning` (String) Response Learning Allowed values: `Successes and Redirects`, `Successes Only`, `Trusted`, `None`.
 - `status` (String) Status Allowed values: `Off`, `On`.

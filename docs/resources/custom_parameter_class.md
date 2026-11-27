@@ -27,8 +27,8 @@ resource "barracudawaf_custom_parameter_class" "example" {
 
 ### Optional
 
-- `blocked_attack_types` (String) Blocked Attack Types Allowed values: `SQL Injection`, `OS Command Injection`, `Directory Traversal`, `Cross-Site Scripting`, `Remote File Inclusion`, `SQL Injection strict`, `OS Command Injection strict`, `Directory Traversal strict`, `Cross-Site Scripting strict`, `Remote File Inclusion strict`, `LDAP Injection`, `Python-PHP attacks`, `HTTP Specific Injection`, `Apache Struts attacks`, `Apache struts attacks strict`, `Spam URL List`.
-- `custom_blocked_attack_types` (String) Custom Blocked Attack Types
+- `blocked_attack_types` (List of String) Blocked Attack Types Allowed values: `SQL Injection`, `OS Command Injection`, `Directory Traversal`, `Cross-Site Scripting`, `Remote File Inclusion`, `SQL Injection strict`, `OS Command Injection strict`, `Directory Traversal strict`, `Cross-Site Scripting strict`, `Remote File Inclusion strict`, `LDAP Injection`, `Python-PHP attacks`, `HTTP Specific Injection`, `Apache Struts attacks`, `Apache struts attacks strict`, `Spam URL List`.
+- `custom_blocked_attack_types` (List of String) Custom Blocked Attack Types
 - `custom_input_type_validation` (String) Custom Input Type Validation Allowed values: `&lt;NONE&gt;`.
 - `denied_metacharacters` (String) Denied Metacharacters
 - `input_type_validation` (String) Input Type Validation Allowed values: `CUSTOM`, `NONE`, `Numeric`, `Hex Number`, `Alpha`, `Alphanumeric`, `Credit Cards`, `Date`, `String`, `Name`, `Email`.

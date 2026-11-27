@@ -40,9 +40,9 @@ resource "barracudawaf_parameter_profile" "example" {
 - `base64_decode_parameter_value` (String) Base64 Decode Parameter Value Allowed values: `No`, `Yes`.
 - `comments` (String) Comments
 - `custom_parameter_class` (String) Custom Parameter Class Allowed values: ``, `CommentSpam`.
-- `exception_patterns` (String) Exception Patterns
-- `file_upload_extensions` (String) File Upload Extensions
-- `file_upload_mime_types` (String) File Upload Mime Types
+- `exception_patterns` (List of String) Exception Patterns
+- `file_upload_extensions` (List of String) File Upload Extensions
+- `file_upload_mime_types` (List of String) File Upload Mime Types
 - `ignore` (String) Ignore Allowed values: `No`, `Yes`.
 - `max_value_length` (Number) Max Value Length
 - `maximum_instances` (Number) Maximum Instances
@@ -50,7 +50,7 @@ resource "barracudawaf_parameter_profile" "example" {
 - `status` (String) Status Allowed values: `On`, `Off`.
 - `type` (String) Type Allowed values: `Input`, `Read Only`, `Session Choice`, `Global Choice`, `Session Invariant`, `File Upload`.
 - `validate_parameter_name` (String) Validate Parameter Name Allowed values: `No`, `Yes`.
-- `values` (String) Values
+- `values` (List of String) Values
 
 ### Read-Only
 

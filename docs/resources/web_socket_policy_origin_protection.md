@@ -29,7 +29,7 @@ resource "barracudawaf_web_socket_policy_origin_protection" "example" {
 
 ### Optional
 
-- `allow_origins` (String) Allowed Origin URI
+- `allow_origins` (List of String) Allowed Origin URI
 
 ### Read-Only
 

@@ -27,7 +27,7 @@ resource "barracudawaf_service_compression" "example" {
 
 ### Optional
 
-- `content_types` (String) Content Types
+- `content_types` (List of String) Content Types
 - `min_size` (Number) Min Size (B)
 - `status` (String) Status Allowed values: `On`, `Off`.
 - `unknown_content_types` (String) Compress Unknown Content Types Allowed values: `Yes`, `No`.

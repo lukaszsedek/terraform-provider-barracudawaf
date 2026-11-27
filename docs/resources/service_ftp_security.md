@@ -28,10 +28,10 @@ resource "barracudawaf_service_ftp_security" "example" {
 ### Optional
 
 - `allowed_verb_status` (String) Status Allowed values: `Yes`, `No`.
-- `allowed_verbs` (String) FTP Allowed Verbs
+- `allowed_verbs` (List of String) FTP Allowed Verbs
 - `attack_prevention_status` (String) FTP Attack Prevention Allowed values: `Yes`, `No`.
 - `pasv_ip_address` (String) PASV IP Address
-- `pasv_ports` (String) PASV Ports
+- `pasv_ports` (List of String) PASV Ports
 
 ### Read-Only
 

@@ -29,10 +29,10 @@ resource "barracudawaf_service_authentication" "example" {
 
 - `access_denied_page` (String) Access Denied Page Allowed values: `default-login-page`, `default-dual-login-page`, `default-challenge-page`, `default-access-denied-page`, `default-login-failed-page`, `default-dual-login-failed-page`, `default-login-success-page`, `default-logout-success-page`, `default-idp-selection-page`.
 - `action` (String) Trusted Hosts Action Allowed values: `Allow`, `Default`.
-- `attribute_format` (String) Format Allowed values: `URI`, `Basic`, `Unspecified`.
-- `attribute_id` (String) Attribute
-- `attribute_name` (String) Attribute
-- `attribute_type` (String) Type Allowed values: `String`, `Scoped`, `NameID`.
+- `attribute_format` (List of String) Format Allowed values: `URI`, `Basic`, `Unspecified`.
+- `attribute_id` (List of String) Attribute
+- `attribute_name` (List of String) Attribute
+- `attribute_type` (List of String) Type Allowed values: `String`, `Scoped`, `NameID`.
 - `authentication_service` (String) Authentication Service Allowed values: ``, `internal`.
 - `challenge_prompt_field` (String) Challenge Prompt Field
 - `challenge_user_field` (String) Challenge User Field
@@ -64,8 +64,8 @@ resource "barracudawaf_service_authentication" "example" {
 - `master_service` (String) Master Service Allowed values: `Yes`, `No`.
 - `master_service_url` (String) Master Service URL
 - `max_failed_attempts` (Number) Max Failed Attempts Allowed Per IP
-- `openidc_attribute_name` (String) lid_45961
-- `openidc_local_id` (String) lid_45962
+- `openidc_attribute_name` (List of String) lid_45961
+- `openidc_local_id` (List of String) lid_45962
 - `openidc_redirect_url` (String) OpenID connect redirect url
 - `password_expired_url` (String, Sensitive) Auth Password Expired URL
 - `post_processor_path` (String) Post Processor Path

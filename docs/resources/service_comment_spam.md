@@ -27,8 +27,8 @@ resource "barracudawaf_service_comment_spam" "example" {
 
 ### Optional
 
-- `exception_patterns` (String) Exception Patterns
-- `parameter` (String) Parameter
+- `exception_patterns` (List of String) Exception Patterns
+- `parameter` (List of String) Parameter
 
 ### Read-Only
 

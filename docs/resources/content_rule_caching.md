@@ -31,7 +31,7 @@ resource "barracudawaf_content_rule_caching" "example" {
 
 - `cache_negative_responses` (String) Cache Negative Responses Allowed values: `Yes`, `No`.
 - `expiry_age` (Number) Expiry Age (minutes)
-- `file_extensions` (String) File Extensions
+- `file_extensions` (List of String) File Extensions
 - `ignore_request_headers` (String) Ignore Request Headers Allowed values: `Yes`, `No`.
 - `ignore_response_headers` (String) Ignore Response Headers Allowed values: `Yes`, `No`.
 - `max_size` (Number) Max Size (KB)

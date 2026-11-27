@@ -17,7 +17,7 @@ resource "barracudawaf_json_profile" "example" {
   service_name = "example_service_name"
   name = "json_profile_example"
   host_match = "example"
-  method = "example"
+  method = ["example"]
   url_match = "example"
 }
 ```
@@ -28,17 +28,17 @@ resource "barracudawaf_json_profile" "example" {
 ### Required
 
 - `host_match` (String) Host Match
-- `method` (String) Methods
+- `method` (List of String) Methods
 - `name` (String) JSON Profile Name
 - `service_name` (String) Name of the parent object (`Web Application Name` in the API path). Changing it recreates the resource.
 - `url_match` (String) URL Match
 
 ### Optional
 
-- `allowed_content_types` (String) Inspect Mime Types
+- `allowed_content_types` (List of String) Inspect Mime Types
 - `comment` (String) Comments
-- `exception_patterns` (String) Exception Patterns
-- `ignore_keys` (String) Ignore Keys
+- `exception_patterns` (List of String) Exception Patterns
+- `ignore_keys` (List of String) Ignore Keys
 - `json_policy` (String) JSON Policy Allowed values: `default-policy`.
 - `mode` (String) Mode Allowed values: `Active`, `Passive`.
 - `status` (String) Status Allowed values: `On`, `Off`.

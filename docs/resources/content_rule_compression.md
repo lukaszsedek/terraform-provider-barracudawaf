@@ -30,7 +30,7 @@ resource "barracudawaf_content_rule_compression" "example" {
 ### Optional
 
 - `compress_unknown_content_types` (String) Compress Others Allowed values: `Yes`, `No`.
-- `content_types` (String) Content Types
+- `content_types` (List of String) Content Types
 - `min_size` (Number) Min Size (B)
 - `status` (String) Status Allowed values: `On`, `Off`.
 

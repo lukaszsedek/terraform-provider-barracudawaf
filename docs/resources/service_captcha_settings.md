@@ -27,7 +27,7 @@ resource "barracudawaf_service_captcha_settings" "example" {
 
 ### Optional
 
-- `recaptcha_domain` (String) Domain
+- `recaptcha_domain` (List of String) Domain
 - `recaptcha_site_key` (String) Site key
 - `recaptcha_site_secret` (String, Sensitive) Site Secret
 - `recaptcha_type` (String) Captcha Method Allowed values: `CAPTCHA`, `reCAPTCHA v2`, `reCAPTCHA v3`.

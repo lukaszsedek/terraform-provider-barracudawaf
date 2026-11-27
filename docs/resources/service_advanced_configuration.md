@@ -27,9 +27,9 @@ resource "barracudawaf_service_advanced_configuration" "example" {
 
 ### Optional
 
-- `accept_list` (String) Accept List
+- `accept_list` (List of String) Accept List
 - `accept_list_status` (String) Enable Accept List Allowed values: `Yes`, `No`.
-- `ddos_exception_list` (String) DDoS Exception List
+- `ddos_exception_list` (List of String) DDoS Exception List
 - `enable_fingerprint` (String) Enable Client Fingerprinting Allowed values: `Yes`, `No`.
 - `enable_http2` (String) Enable HTTP2 Allowed values: `Yes`, `No`.
 - `enable_proxy_protocol` (String) Enable Proxy Protocol Allowed values: `Yes`, `No`.
@@ -39,7 +39,7 @@ resource "barracudawaf_service_advanced_configuration" "example" {
 - `enable_websocket` (String) Enable WebSocket Allowed values: `Yes`, `No`.
 - `keepalive_requests` (Number) Keepalive Requests
 - `ntlm_ignore_extra_data` (String) NTLM Ignore Extra Data Allowed values: `Yes`, `No`.
-- `proxy_list` (String) Proxy list
+- `proxy_list` (List of String) Proxy list
 - `proxy_list_status` (String) Enable Proxy List Allowed values: `Yes`, `No`.
 
 ### Read-Only

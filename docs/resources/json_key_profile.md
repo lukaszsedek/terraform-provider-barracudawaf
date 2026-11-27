@@ -39,7 +39,7 @@ resource "barracudawaf_json_key_profile" "example" {
 - `allowed_metachars` (String) Allowed Metacharacters
 - `base64_decode_parameter_value` (String) Base64 Decode Allowed values: `Yes`, `No`.
 - `comments` (String) Comments
-- `exception_patterns` (String) Exception Patterns
+- `exception_patterns` (List of String) Exception Patterns
 - `max_array_elements` (Number) Max Array Elements
 - `max_keys` (Number) Max Number Of Keys
 - `max_length` (Number) Max Length

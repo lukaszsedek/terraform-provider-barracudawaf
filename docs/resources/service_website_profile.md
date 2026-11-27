@@ -27,9 +27,9 @@ resource "barracudawaf_service_website_profile" "example" {
 
 ### Optional
 
-- `allowed_domains` (String) Allowed Domains
-- `exclude_url_patterns` (String) Exclude URL Patterns
-- `include_url_patterns` (String) Include URL Patterns
+- `allowed_domains` (List of String) Allowed Domains
+- `exclude_url_patterns` (List of String) Exclude URL Patterns
+- `include_url_patterns` (List of String) Include URL Patterns
 - `mode` (String) Mode Allowed values: `Learning`, `Passive`, `Active`.
 - `strict_profile_check` (String) Strict Profile Check Allowed values: `No`, `Yes`.
 - `use_profile` (String) Use Profile Allowed values: `No`, `Yes`.

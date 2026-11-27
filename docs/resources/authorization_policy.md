@@ -32,10 +32,10 @@ resource "barracudawaf_authorization_policy" "example" {
 ### Optional
 
 - `access_denied_url` (String) Access Denied URL
-- `access_rules` (String) Access Rules
+- `access_rules` (List of String) Access Rules
 - `allow_any_authenticated_user` (String) Allow any Authenticated User Allowed values: `Yes`, `No`.
-- `allowed_groups` (String) Allowed Groups
-- `allowed_users` (String) Allowed Users
+- `allowed_groups` (List of String) Allowed Groups
+- `allowed_users` (List of String) Allowed Users
 - `auth_context_classref` (String) AuthnContextClassRef
 - `comments` (String) Comments
 - `cookie_timeout` (Number) Persistent Cookie Timeout
