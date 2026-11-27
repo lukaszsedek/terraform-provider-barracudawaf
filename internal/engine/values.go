@@ -3,6 +3,7 @@ package engine
 import (
 	"fmt"
 	"math"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -11,10 +12,19 @@ import (
 var skipKeys = map[string]bool{"object": true, "token": true}
 
 // Flatten turns a GET response into a flat attribute map. The WAF wraps objects
-// as {"data": {"<name>": {"<Group>": {"attr": value}}}}; group and object levels
-// are dissolved so that attributes can be looked up by their API name. Direct
-// leaf keys win over keys found in nested groups.
-func Flatten(body map[string]any) map[string]any {
+// as {"data": {"<name>": {"<Group>": {"attr": value}, "attr": value}}}. Group and
+// object levels are dissolved so attributes can be looked up by API name. The same
+// key can appear in several groups (e.g. "status"), so precedence is deterministic:
+// the shallowest occurrence wins; at equal depth the group that sorts first wins.
+func Flatten(body map[string]any) map[string]any { return flatten(body, false) }
+
+// FlattenSingleton is Flatten for settings sub-resources (e.g. /services/x/compression).
+// Their GET also returns the whole parent object as direct keys (with the parent's own
+// "status", "port", ...), while the sub-resource's attributes sit inside a group. There the
+// deepest occurrence wins, so the group's "status" is not shadowed by the parent's.
+func FlattenSingleton(body map[string]any) map[string]any { return flatten(body, true) }
+
+func flatten(body map[string]any, deepWins bool) map[string]any {
 	if body == nil {
 		return map[string]any{}
 	}
@@ -22,22 +32,30 @@ func Flatten(body map[string]any) map[string]any {
 		body = d
 	}
 	out := map[string]any{}
-	flattenInto(out, body)
+	depth := map[string]int{}
+	flattenInto(out, depth, body, 0, deepWins)
 	return out
 }
 
-func flattenInto(out, m map[string]any) {
-	for k, v := range m {
-		if nested, ok := v.(map[string]any); ok {
-			flattenInto(out, nested)
-			_ = k
-		}
+func flattenInto(out map[string]any, depth map[string]int, m map[string]any, level int, deepWins bool) {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
 	}
-	for k, v := range m {
-		if _, ok := v.(map[string]any); ok || skipKeys[k] {
+	sort.Strings(keys)
+	// leaves of this level first, so they win over nested groups
+	for _, k := range keys {
+		if _, nested := m[k].(map[string]any); nested || skipKeys[k] {
 			continue
 		}
-		out[k] = v
+		if d, seen := depth[k]; !seen || (!deepWins && level < d) || (deepWins && level > d) {
+			out[k], depth[k] = m[k], level
+		}
+	}
+	for _, k := range keys {
+		if nested, ok := m[k].(map[string]any); ok {
+			flattenInto(out, depth, nested, level+1, deepWins)
+		}
 	}
 }
 

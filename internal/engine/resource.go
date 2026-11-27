@@ -199,10 +199,16 @@ func (r *Resource) idString(parts []string) string {
 
 // body builds the request body from the values held by g. pred selects which
 // attributes the operation accepts.
-func (r *Resource) body(ctx context.Context, g getter, d *diag.Diagnostics, pred func(Attr) bool) map[string]any {
+//
+// Only attributes the user configured are sent (cfg), never values the WAF computed:
+// echoing computed values back makes the WAF reject requests (e.g. empty hostname).
+func (r *Resource) body(ctx context.Context, g, cfg getter, d *diag.Diagnostics, pred func(Attr) bool) map[string]any {
 	body := map[string]any{}
 	for _, a := range r.spec.Attrs {
 		if !pred(a) {
+			continue
+		}
+		if cfg != nil && r.readPrior(ctx, cfg, a, d).IsNull() {
 			continue
 		}
 		switch v := r.readPrior(ctx, g, a, d).(type) {
@@ -236,20 +242,20 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 		return
 	}
 	if r.isCollection() {
-		body := r.body(ctx, req.Plan, &resp.Diagnostics, func(a Attr) bool { return a.Create })
+		body := r.body(ctx, req.Plan, req.Config, &resp.Diagnostics, func(a Attr) bool { return a.Create })
 		if _, err := r.c.Do(ctx, http.MethodPost, Path(r.spec.CollectionPath, vals), body); err != nil {
 			resp.Diagnostics.AddError("Error creating "+r.spec.TypeName, err.Error())
 			return
 		}
 		// Attributes accepted only by PUT are applied in a second step.
-		if upd := r.body(ctx, req.Plan, &resp.Diagnostics, func(a Attr) bool { return a.Update && !a.Create }); len(upd) > 0 {
+		if upd := r.body(ctx, req.Plan, req.Config, &resp.Diagnostics, func(a Attr) bool { return a.Update && !a.Create }); len(upd) > 0 {
 			if _, err := r.c.Do(ctx, http.MethodPut, Path(r.spec.ItemPath, vals), upd); err != nil {
 				resp.Diagnostics.AddError("Error configuring new "+r.spec.TypeName, err.Error())
 				return
 			}
 		}
 	} else {
-		body := r.body(ctx, req.Plan, &resp.Diagnostics, func(a Attr) bool { return a.Update })
+		body := r.body(ctx, req.Plan, req.Config, &resp.Diagnostics, func(a Attr) bool { return a.Update })
 		if _, err := r.c.Do(ctx, http.MethodPut, Path(r.spec.ItemPath, vals), body); err != nil {
 			resp.Diagnostics.AddError("Error updating "+r.spec.TypeName, err.Error())
 			return
@@ -277,7 +283,7 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	body := r.body(ctx, req.Plan, &resp.Diagnostics, func(a Attr) bool { return a.Update })
+	body := r.body(ctx, req.Plan, req.Config, &resp.Diagnostics, func(a Attr) bool { return a.Update })
 	if _, err := r.c.Do(ctx, http.MethodPut, Path(r.spec.ItemPath, vals), body); err != nil {
 		resp.Diagnostics.AddError("Error updating "+r.spec.TypeName, err.Error())
 		return
@@ -358,6 +364,9 @@ func (r *Resource) refresh(ctx context.Context, prior getter, st setter, vals ma
 		return false
 	}
 	api := Flatten(raw)
+	if !r.isCollection() {
+		api = FlattenSingleton(raw)
+	}
 	for _, p := range r.spec.Parents {
 		d.Append(st.SetAttribute(ctx, path.Root(p.TF), vals[p.TF])...)
 	}

@@ -18,7 +18,12 @@
     "HttpStats",
     "ResponseStats",
     "SslStats",
-    "SystemStats"
+    "SystemStats",
+    "Signed_Certificate",
+    "Signed_Certificate_ocsp_stapling",
+    "Trusted_CA_Certificate",
+    "Trusted_Server_Certificate",
+    "System_trusted_management_certificate"
   ],
   "list_attrs": [
     "barracudawaf_service_ssl_security.domain",

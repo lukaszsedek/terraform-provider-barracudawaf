@@ -75,7 +75,11 @@ func newAccEnv(t *testing.T) *accEnv {
 }
 
 func (e *accEnv) override(typ, tf string) (string, bool) {
-	for _, k := range []string{typ, "*"} {
+	keys := []string{typ, "*"}
+	if base, ok := strings.CutSuffix(typ, "#test"); ok {
+		keys = []string{typ, base, "*"} // "#test" entries apply only to the resource under test, not to fixtures
+	}
+	for _, k := range keys {
 		if v, ok := e.vals[k][tf]; ok {
 			switch t := v.(type) {
 			case string:
@@ -89,6 +93,7 @@ func (e *accEnv) override(typ, tf string) (string, bool) {
 }
 
 func (e *accEnv) included(typ, tf string) bool {
+	typ = strings.TrimSuffix(typ, "#test")
 	for _, k := range []string{typ, "*"} {
 		if l, ok := e.vals[k]["_include"].([]any); ok {
 			for _, x := range l {
@@ -116,9 +121,11 @@ func (e *accEnv) valueFor(typ string, a engine.Attr, alt bool) string {
 	switch {
 	case a.Kind == engine.KindInt && strings.Contains(a.TF, "port"):
 		return "8081"
+	case a.Kind == engine.KindInt && alt:
+		return "2"
 	case a.Kind == engine.KindInt:
 		return "1"
-	case strings.Contains(a.TF, "password"):
+	case strings.Contains(a.TF, "password") || strings.Contains(a.TF, "secret"):
 		return "Tfacc#Pass12345"
 	case strings.Contains(a.TF, "netmask") || strings.HasSuffix(a.TF, "mask"):
 		return "255.255.255.0"
@@ -130,6 +137,9 @@ func (e *accEnv) valueFor(typ string, a engine.Attr, alt bool) string {
 		return "/tfacc"
 	case strings.Contains(a.TF, "host") || strings.Contains(a.TF, "domain"):
 		return "tfacc.example.com"
+	}
+	if alt {
+		return "tfacc" + e.run + "b"
 	}
 	return "tfacc" + e.run
 }
@@ -244,4 +254,36 @@ func hcl(a engine.Attr, v string) string {
 		return fmt.Sprintf("[%q]", v)
 	}
 	return strconv.Quote(v)
+}
+
+// noFlip reports attributes that must not be changed by the generic update step
+// because changing them needs other attributes too (listed under "_noflip").
+func (e *accEnv) noFlip(typ, tf string) bool {
+	if l, ok := e.vals[typ]["_noflip"].([]any); ok {
+		for _, x := range l {
+			if x == tf {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// skipReason returns the reason a resource is not exercised ("_skip" in acc_values.json).
+func (e *accEnv) skipReason(typ string) string {
+	s, _ := e.vals[typ]["_skip"].(string)
+	return s
+}
+
+// importIgnore lists attributes ImportStateVerify must ignore ("_import_ignore").
+func (e *accEnv) importIgnore(typ string) []string {
+	var out []string
+	if l, ok := e.vals[typ]["_import_ignore"].([]any); ok {
+		for _, x := range l {
+			if str, ok := x.(string); ok {
+				out = append(out, str)
+			}
+		}
+	}
+	return out
 }

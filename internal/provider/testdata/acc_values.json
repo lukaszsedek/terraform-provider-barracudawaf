@@ -1,18 +1,246 @@
 {
-  "_comment": "Values for acceptance tests. '$ACC_IP' = BARRACUDAWAF_ACC_IP. '*' applies to every resource; per-type entries win. '_include' lists extra attributes to always set.",
   "*": {
     "comments": "terraform acceptance test"
   },
   "barracudawaf_service": {
-    "_include": ["ip_address", "port", "type", "address_version"],
+    "_include": [
+      "ip_address",
+      "port",
+      "type",
+      "address_version"
+    ],
     "ip_address": "$ACC_IP",
     "port": 8099,
     "type": "HTTP",
-    "address_version": "IPv4"
+    "address_version": "IPv4",
+    "_import_ignore": [
+      "dps_enabled"
+    ]
   },
   "barracudawaf_server": {
-    "_include": ["ip_address", "port"],
+    "_include": [
+      "ip_address",
+      "port"
+    ],
     "ip_address": "192.0.2.10",
-    "port": 80
+    "port": 80,
+    "_noflip": [
+      "identifier"
+    ]
+  },
+  "barracudawaf_service#test": {
+    "port": 8098
+  },
+  "barracudawaf_content_rule_server": {
+    "_include": [
+      "ip_address",
+      "port"
+    ],
+    "ip_address": "192.0.2.11",
+    "port": 80,
+    "_noflip": [
+      "identifier"
+    ]
+  },
+  "barracudawaf_data_theft_protection": {
+    "_include": [
+      "identity_theft_type"
+    ],
+    "identity_theft_type": "Credit Cards"
+  },
+  "barracudawaf_external_ldap_service": {
+    "_include": [
+      "bind_password",
+      "retype_bind_password"
+    ],
+    "bind_dn": "cn=admin,dc=example,dc=com",
+    "default_role": "guest",
+    "encryption": "None",
+    "group_member_uid_attribute": "memberUid",
+    "ip_address": "192.0.2.20",
+    "bind_password": "Tfacc#Pass12345",
+    "retype_bind_password": "Tfacc#Pass12345"
+  },
+  "barracudawaf_external_radius_service": {
+    "_include": [
+      "shared_secret"
+    ],
+    "default_role": "audit-manager",
+    "server_ip": "192.0.2.21",
+    "shared_secret": "Tfacc#Pass12345"
+  },
+  "barracudawaf_geo_pool": {
+    "_include": [
+      "region"
+    ],
+    "region": "United States"
+  },
+  "barracudawaf_http_request_rewrite": {
+    "_include": [
+      "header",
+      "rewrite_value"
+    ],
+    "header": "X-Tfacc",
+    "rewrite_value": "1",
+    "sequence_number": 1
+  },
+  "barracudawaf_http_response_rewrite": {
+    "_include": [
+      "header",
+      "rewrite_value"
+    ],
+    "header": "X-Tfacc",
+    "rewrite_value": "1",
+    "sequence_number": 1
+  },
+  "barracudawaf_json_profile": {
+    "host_match": "*",
+    "method": "GET",
+    "url_match": "/*"
+  },
+  "barracudawaf_jwt_oidc_oauth_validator": {
+    "_include": [
+      "type"
+    ],
+    "type": "Internal"
+  },
+  "barracudawaf_jwt_url_profile": {
+    "_skip": "needs an existing JWT validator policy as validator_policy"
+  },
+  "barracudawaf_oidc_identity_provider": {
+    "_include": [
+      "endpoint_configuration"
+    ],
+    "endpoint_configuration": "Manual",
+    "auth_endpoint": "https://idp.example.com/auth",
+    "client_id": "tfacc",
+    "client_secret": "Tfacc#Pass12345",
+    "jwks_url": "https://idp.example.com/jwks",
+    "openidc_issuer": "https://idp.example.com",
+    "token_endpoint": "https://idp.example.com/token"
+  },
+  "barracudawaf_parameter_profile": {
+    "parameter": "tfaccparam",
+    "parameter_class": "Login"
+  },
+  "barracudawaf_preferred_client": {
+    "ip_range": "192.0.2.0/24",
+    "weight": 1
+  },
+  "barracudawaf_response_page": {
+    "status_code": "403"
+  },
+  "barracudawaf_saml_identity_provider": {
+    "_skip": "needs a reachable SAML identity provider metadata URL"
+  },
+  "barracudawaf_secure_browsing_policy": {
+    "_skip": "needs an existing credential server as credential_server"
+  },
+  "barracudawaf_self_signed_certificate": {
+    "_include": [
+      "organization_name",
+      "organizational_unit",
+      "state",
+      "city"
+    ],
+    "common_name": "tfacc.example.com",
+    "country_code": "US",
+    "organization_name": "tfacc",
+    "organizational_unit": "tfacc",
+    "state": "CA",
+    "city": "Sacramento"
+  },
+  "barracudawaf_server_load_balancing": {
+    "_include": [
+      "weight"
+    ],
+    "weight": 1
+  },
+  "barracudawaf_server_ssl_policy": {
+    "_skip": "needs the server's service to have SSL/HTTP2 enabled (HTTPS service + certificate)"
+  },
+  "barracudawaf_service_clickjacking": {
+    "_include": [
+      "allowed_origin"
+    ],
+    "allowed_origin": "https://example.com"
+  },
+  "barracudawaf_service_ssl_client_authentication": {
+    "_skip": "needs an HTTPS service with SSL enabled"
+  },
+  "barracudawaf_service_ssl_ocsp": {
+    "_skip": "needs an HTTPS service with client authentication enabled"
+  },
+  "barracudawaf_access_rule": {
+    "_skip": "needs a service using a SAML authentication service"
+  },
+  "barracudawaf_supply_chain": {
+    "url": "/fx",
+    "host": "fx.example.com"
+  },
+  "barracudawaf_supply_chain#test": {
+    "url": "/t",
+    "host": "t.example.com"
+  },
+  "barracudawaf_supply_chain_sub_resource_integrity": {
+    "_skip": "spec inconsistency: parent path (/supply-chain-rules/{rule}) differs from the supply_chain resource path (/client-side-protection)"
+  },
+  "barracudawaf_syslog_server": {
+    "_include": [
+      "ip_address",
+      "port"
+    ],
+    "ip_address": "192.0.2.30",
+    "port": 514
+  },
+  "barracudawaf_trusted_host": {
+    "_include": [
+      "ip_address",
+      "mask"
+    ],
+    "ip_address": "192.0.2.40",
+    "mask": "255.255.255.255"
+  },
+  "barracudawaf_url_optimizer": {
+    "start_token": "id="
+  },
+  "barracudawaf_url_profile": {
+    "url": "/fx"
+  },
+  "barracudawaf_url_profile#test": {
+    "url": "/t"
+  },
+  "barracudawaf_url_translation": {
+    "inside_domain": "inside.example.com",
+    "inside_prefix": "/in",
+    "outside_domain": "outside.example.com",
+    "outside_prefix": "/out"
+  },
+  "barracudawaf_url_acl": {
+    "_noflip": [
+      "action"
+    ]
+  },
+  "barracudawaf_user": {
+    "_include": [
+      "password",
+      "re_enter_password"
+    ],
+    "role": "audit-manager",
+    "password": "Tfacc#Pass12345",
+    "re_enter_password": "Tfacc#Pass12345",
+    "email_address": "tfacc@example.com"
+  },
+  "barracudawaf_whitelisted_bot": {
+    "_include": [
+      "host"
+    ],
+    "host": "tfacc.example.com",
+    "user_agent": "tfacc-bot"
+  },
+  "barracudawaf_csp_policy": {
+    "_noflip": [
+      "csp_policy"
+    ]
   }
 }

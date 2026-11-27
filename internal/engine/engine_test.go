@@ -31,6 +31,35 @@ func TestFlattenGroupedResponse(t *testing.T) {
 	}
 }
 
+func TestFlattenIsDeterministicAndShallowWins(t *testing.T) {
+	body := map[string]any{"data": map[string]any{"o": map[string]any{
+		"status": "In Service",
+		"A":      map[string]any{"status": "Off", "only-a": "1", "dup": "from-A"},
+		"B":      map[string]any{"status": "On", "only-b": "2", "dup": "from-B"},
+	}}}
+	for i := 0; i < 50; i++ { // map iteration order is random; the result must not be
+		got := Flatten(body)
+		if got["status"] != "In Service" || got["dup"] != "from-A" || got["only-a"] != "1" || got["only-b"] != "2" {
+			t.Fatalf("run %d: %#v", i, got)
+		}
+	}
+}
+
+func TestFlattenSingletonPrefersGroupOverParentKeys(t *testing.T) {
+	// GET /services/x/compression returns the parent service's own keys next to the group.
+	body := map[string]any{"data": map[string]any{"svc": map[string]any{
+		"status": "On", "port": "80",
+		"Compression": map[string]any{"status": "Off", "min-size": "8192"},
+	}}}
+	got := FlattenSingleton(body)
+	if got["status"] != "Off" || got["min-size"] != "8192" || got["port"] != "80" {
+		t.Fatalf("%#v", got)
+	}
+	if Flatten(body)["status"] != "On" {
+		t.Fatal("collections keep the object's own (shallow) attributes")
+	}
+}
+
 func TestConversions(t *testing.T) {
 	if n, ok := asInt("80"); !ok || n != 80 {
 		t.Fatal("string int")

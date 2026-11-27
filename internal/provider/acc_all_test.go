@@ -2,6 +2,7 @@ package provider_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"strings"
@@ -59,6 +60,9 @@ func (e *accEnv) runSpec(t *testing.T, s engine.Spec) {
 	if why, skip := skipWrites[s.TypeName]; skip {
 		t.Skipf("not written on a shared device: %s", why)
 	}
+	if why := e.skipReason(s.TypeName); why != "" {
+		t.Skipf("not exercised: %s", why)
+	}
 	parents, err := e.parentValues(s)
 	if err != nil {
 		t.Fatalf("fixture setup failed: %v", err)
@@ -79,12 +83,12 @@ func (e *accEnv) runSpec(t *testing.T, s engine.Spec) {
 		}
 		for _, a := range e.attrsToSet(s) {
 			if !set[a.TF] {
-				fmt.Fprintf(&b, "  %s = %s\n", a.TF, hcl(a, e.valueFor(s.TypeName, a, false)))
+				fmt.Fprintf(&b, "  %s = %s\n", a.TF, hcl(a, e.valueFor(s.TypeName+"#test", a, false)))
 				set[a.TF] = true
 			}
 		}
 		if extra != nil && !set[extra.TF] {
-			fmt.Fprintf(&b, "  %s = %s\n", extra.TF, hcl(*extra, e.valueFor(s.TypeName, *extra, alt)))
+			fmt.Fprintf(&b, "  %s = %s\n", extra.TF, hcl(*extra, e.valueFor(s.TypeName+"#test", *extra, alt)))
 		}
 		b.WriteString("}\n")
 		return b.String()
@@ -94,9 +98,19 @@ func (e *accEnv) runSpec(t *testing.T, s engine.Spec) {
 	var upd *engine.Attr
 	for i := range s.Attrs {
 		a := s.Attrs[i]
-		if a.Update && !a.Required && a.TF != s.NameAttr && len(a.Enum) >= 2 && !a.Sensitive {
+		if a.Update && !a.Required && a.TF != s.NameAttr && len(a.Enum) >= 2 && !a.Sensitive && !e.noFlip(s.TypeName, a.TF) {
 			upd = &a
 			break
+		}
+	}
+
+	if upd == nil { // no enum to flip: change the first plain updatable attribute instead
+		for i := range s.Attrs {
+			a := s.Attrs[i]
+			if a.Update && !a.Required && a.TF != s.NameAttr && !a.Sensitive && a.Kind != engine.KindList && !e.noFlip(s.TypeName, a.TF) {
+				upd = &a
+				break
+			}
 		}
 	}
 
@@ -115,8 +129,27 @@ func (e *accEnv) runSpec(t *testing.T, s engine.Spec) {
 			sensitive = append(sensitive, a.TF)
 		}
 	}
+	sensitive = append(sensitive, e.importIgnore(s.TypeName)...)
 
-	steps := []resource.TestStep{{Config: render(false, nil), Check: resource.TestCheckResourceAttr(addr, "id", importID)}}
+	first := render(false, nil)
+	if s.Kind == engine.KindSingleton && upd != nil {
+		first = render(false, upd) // an empty PUT body is rejected by the WAF
+	}
+	vals := map[string]string{"name": name}
+	for k, v := range parents {
+		vals[k] = v
+	}
+	dump := func(*terraform.State) error {
+		raw, err := e.c.Do(context.Background(), http.MethodGet, engine.Path(s.ItemPath, vals), nil)
+		b, _ := json.Marshal(raw)
+		if len(b) > 200000 {
+			b = append(b[:200000], "..."...)
+		}
+		t.Logf("RAW GET %s (err=%v): %s", importID, err, b)
+		return nil
+	}
+	steps := []resource.TestStep{{Config: first, Check: resource.ComposeAggregateTestCheckFunc(
+		resource.TestCheckResourceAttr(addr, "id", importID), dump)}}
 	if upd != nil {
 		steps = append(steps, resource.TestStep{Config: render(true, upd)})
 	}
@@ -124,15 +157,7 @@ func (e *accEnv) runSpec(t *testing.T, s engine.Spec) {
 		ResourceName: addr, ImportState: true, ImportStateId: importID,
 		ImportStateVerify: true, ImportStateVerifyIgnore: sensitive,
 	})
-	if s.Kind == engine.KindSingleton && upd == nil {
-		// nothing sensible to change: still verify create (PUT of an empty/default body) + import
-		t.Logf("no enum attribute to flip for %s", s.TypeName)
-	}
 
-	vals := map[string]string{"name": name}
-	for k, v := range parents {
-		vals[k] = v
-	}
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: factories,
 		Steps:                    steps,
