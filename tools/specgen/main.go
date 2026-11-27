@@ -289,6 +289,7 @@ func attrs(tf string, post, put map[string]property, req []string, nameAPI strin
 		if a.Description == "" {
 			a.Description = strings.ReplaceAll(k, "-", " ")
 		}
+		a.Enum = p.Enum
 		if len(p.Enum) > 0 {
 			a.Description += " Allowed values: `" + strings.Join(p.Enum, "`, `") + "`."
 			if len(p.Enum) > 0 {

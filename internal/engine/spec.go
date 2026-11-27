@@ -27,15 +27,16 @@ type Param struct {
 
 // Attr describes one attribute of an object body.
 type Attr struct {
-	API         string `json:"api"`
-	TF          string `json:"tf"`
-	Kind        string `json:"kind"`
-	Description string `json:"description"`
-	Required    bool   `json:"required,omitempty"`
-	Sensitive   bool   `json:"sensitive,omitempty"`
-	Create      bool   `json:"create,omitempty"` // accepted by POST
-	Update      bool   `json:"update,omitempty"` // accepted by PUT
-	Example     string `json:"example,omitempty"`
+	API         string   `json:"api"`
+	TF          string   `json:"tf"`
+	Kind        string   `json:"kind"`
+	Description string   `json:"description"`
+	Required    bool     `json:"required,omitempty"`
+	Sensitive   bool     `json:"sensitive,omitempty"`
+	Create      bool     `json:"create,omitempty"` // accepted by POST
+	Update      bool     `json:"update,omitempty"` // accepted by PUT
+	Example     string   `json:"example,omitempty"`
+	Enum        []string `json:"enum,omitempty"` // values listed by the spec (informational; not enforced)
 }
 
 // Spec fully describes one Terraform resource.

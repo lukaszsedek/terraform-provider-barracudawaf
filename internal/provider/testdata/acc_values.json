@@ -1,0 +1,18 @@
+{
+  "_comment": "Values for acceptance tests. '$ACC_IP' = BARRACUDAWAF_ACC_IP. '*' applies to every resource; per-type entries win. '_include' lists extra attributes to always set.",
+  "*": {
+    "comments": "terraform acceptance test"
+  },
+  "barracudawaf_service": {
+    "_include": ["ip_address", "port", "type", "address_version"],
+    "ip_address": "$ACC_IP",
+    "port": 8099,
+    "type": "HTTP",
+    "address_version": "IPv4"
+  },
+  "barracudawaf_server": {
+    "_include": ["ip_address", "port"],
+    "ip_address": "192.0.2.10",
+    "port": 80
+  }
+}
