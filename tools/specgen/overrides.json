@@ -39,5 +39,8 @@
     "rule_group": "content_rule",
     "sub_resource_intergrity": "supply_chain_sub_resource_integrity",
     "sub_resource_integrity": "client_side_protection_sub_resource_integrity"
-  }
+  },
+  "create_only": [
+    "barracudawaf_self_signed_certificate.*"
+  ]
 }

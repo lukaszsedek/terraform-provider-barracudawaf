@@ -33,9 +33,7 @@ resource "barracudawaf_self_signed_certificate" "example" {
 
 - `allow_private_key_export` (String, Sensitive) If set to <b>Yes</b>, the Private Key gets downloaded along with the certificate. Allowed values: `Yes`, `No`. Changing this recreates the resource.
 - `city` (String) Locality Name Changing this recreates the resource.
-- `download_type` (String) A Certificate Signing Request (CSR) and/or Certificate can be downloaded. Allowed values: `pem`, `pkcs`, `csr`.
 - `elliptic_curve_name` (String) Elliptic Curve Name Allowed values: `secp256r1`, `secp384r1`, `secp521r1`. Changing this recreates the resource.
-- `encrypt_password` (String, Sensitive) Encryption Password is used to extract the private key from PKCS #12 token.
 - `key_size` (String) Key Size Allowed values: `1024`, `2048`, `4096`. Changing this recreates the resource.
 - `key_type` (String) Select Key Type: Allowed values: `RSA`, `ECDSA`. Changing this recreates the resource.
 - `organization_name` (String) Organization Name Changing this recreates the resource.

@@ -44,6 +44,9 @@ type overrides struct {
 	ListAttrs []string `json:"list_attrs"`
 	// SensitiveAttrs lists "<TF type>.<api attr>" or "*.<api attr>" entries.
 	SensitiveAttrs []string `json:"sensitive_attrs"`
+	// CreateOnly lists "<TF type>.*" entries whose objects cannot be updated in place on the
+	// device even though the spec has a PUT body: every change recreates the object.
+	CreateOnly []string `json:"create_only"`
 	// RenamePrefix maps a snake_case spec-file prefix to a friendlier resource prefix.
 	RenamePrefix map[string]string `json:"rename_prefix"`
 }
@@ -214,6 +217,17 @@ func classify(tf string, sw *swagger, ov *overrides) (*engine.Spec, string) {
 		itemPath, parents := buildPath(item.path, true)
 		s.ItemPath, s.CollectionPath, s.Parents = itemPath, strings.TrimSuffix(itemPath, "/{name}"), parents
 		s.Attrs = attrs(tf, post, put, postReq, nameAPI, ov)
+		if contains(ov.CreateOnly, tf+".*") {
+			kept := s.Attrs[:0]
+			for _, a := range s.Attrs {
+				if !a.Create {
+					continue // PUT-only attribute: unreachable when updates are disabled
+				}
+				a.Update = false
+				kept = append(kept, a)
+			}
+			s.Attrs = kept
+		}
 		return s, ""
 	}
 

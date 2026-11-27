@@ -7581,19 +7581,6 @@
     "create": true
    },
    {
-    "api": "download-type",
-    "tf": "download_type",
-    "kind": "string",
-    "description": "A Certificate Signing Request (CSR) and/or Certificate can be downloaded. Allowed values: `pem`, `pkcs`, `csr`.",
-    "update": true,
-    "example": "pem",
-    "enum": [
-     "pem",
-     "pkcs",
-     "csr"
-    ]
-   },
-   {
     "api": "elliptic-curve-name",
     "tf": "elliptic_curve_name",
     "kind": "string",
@@ -7605,14 +7592,6 @@
      "secp384r1",
      "secp521r1"
     ]
-   },
-   {
-    "api": "encrypt-password",
-    "tf": "encrypt_password",
-    "kind": "string",
-    "description": "Encryption Password is used to extract the private key from PKCS #12 token.",
-    "sensitive": true,
-    "update": true
    },
    {
     "api": "key-size",
