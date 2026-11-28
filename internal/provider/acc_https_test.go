@@ -126,6 +126,18 @@ resource "barracudawaf_signed_certificate" "pfx" {
   allow_private_key_export = "Yes"
 }
 
+# The same PFX through write-only arguments: sent to the WAF but never stored in state.
+resource "barracudawaf_signed_certificate" "wo" {
+  name                     = "tfaccw%[1]d"
+  certificate_type         = "PKCS12 Token"
+  signed_certificate_wo    = %[4]q
+  certificate_password_wo  = "Tfacc-pfx-1"
+  secrets_version          = "1"
+  key_type                 = "RSA"
+  assign_associated_key    = "No"
+  allow_private_key_export = "Yes"
+}
+
 resource "barracudawaf_trusted_ca_certificate" "t" {
   name        = "tfaccca%[1]d"
   certificate = %[2]q
@@ -140,7 +152,10 @@ resource "barracudawaf_trusted_server_certificate" "t" {
 		PreCheck:                 func() { accPreCheck(t) },
 		ProtoV6ProviderFactories: factories,
 		Steps: []resource.TestStep{
-			{Config: cfg},
+			{Config: cfg, Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckNoResourceAttr("barracudawaf_signed_certificate.wo", "certificate_password_wo"),
+				resource.TestCheckNoResourceAttr("barracudawaf_signed_certificate.wo", "signed_certificate_wo"),
+			)},
 			{ResourceName: "barracudawaf_trusted_ca_certificate.t", ImportState: true,
 				ImportStateId: fmt.Sprintf("tfaccca%d", n), ImportStateVerify: true, ImportStateVerifyIgnore: []string{"certificate"}},
 		},
@@ -211,4 +226,49 @@ func TestAccDataSourcesReadOnly(t *testing.T) {
 			})
 		})
 	}
+}
+
+// TestAccCertificateRotation renews a certificate that a service uses: a new, versioned certificate
+// is created first, the service switches to it in place, and the old one is deleted last.
+func TestAccCertificateRotation(t *testing.T) {
+	n := rand.Intn(1_000_000) //nolint:gosec // test naming only
+	svc := fmt.Sprintf("tfaccr%d", n)
+	cfg := func(version string) string {
+		c, k := throwawayCert(t)
+		b64 := func(s string) string { return base64.StdEncoding.EncodeToString([]byte(s)) }
+		return fmt.Sprintf(`
+provider "barracudawaf" {}
+
+resource "barracudawaf_signed_certificate" "site" {
+  name                     = "tfaccrc%[1]d-%[2]s"
+  certificate_type         = "PEM Certificate"
+  signed_certificate       = %[3]q
+  certificate_key          = %[4]q
+  key_type                 = "RSA"
+  assign_associated_key    = "No"
+  allow_private_key_export = "Yes"
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "barracudawaf_service" "site" {
+  name            = %[5]q
+  ip_address      = %[6]q
+  port            = 8449
+  type            = "HTTPS"
+  address_version = "IPv4"
+  certificate     = barracudawaf_signed_certificate.site.name
+}
+`, n, version, b64(c), b64(k), svc, os.Getenv("BARRACUDAWAF_ACC_IP"))
+	}
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { accPreCheck(t) },
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{
+			{Config: cfg("v1"), Check: resource.TestCheckResourceAttr("barracudawaf_service.site", "certificate", fmt.Sprintf("tfaccrc%d-v1", n))},
+			{Config: cfg("v2"), Check: resource.TestCheckResourceAttr("barracudawaf_service.site", "certificate", fmt.Sprintf("tfaccrc%d-v2", n))},
+		},
+	})
 }

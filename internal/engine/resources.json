@@ -8820,6 +8820,7 @@
     "tf": "certificate",
     "kind": "string",
     "description": "Certificate.",
+    "update_via": "/ssl-security",
     "create": true,
     "update": true
    },
@@ -8848,6 +8849,7 @@
     "tf": "ecdsa_certificate",
     "kind": "string",
     "description": "ECDSA Certificate.",
+    "update_via": "/ssl-security",
     "create": true,
     "update": true
    },

@@ -333,10 +333,28 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	body := r.body(ctx, req.Plan, req.Config, &resp.Diagnostics, func(a Attr) bool { return a.Update })
-	if _, err := r.c.Do(ctx, http.MethodPut, Path(r.spec.ItemPath, vals), body); err != nil {
-		resp.Diagnostics.AddError("Error updating "+r.spec.TypeName, err.Error())
-		return
+	body := r.body(ctx, req.Plan, req.Config, &resp.Diagnostics, func(a Attr) bool { return a.Update && a.UpdateVia == "" })
+	via := map[string]bool{}
+	for _, a := range r.spec.Attrs {
+		if a.Update && a.UpdateVia != "" {
+			via[a.UpdateVia] = true
+		}
+	}
+	if len(body) > 0 || len(via) == 0 {
+		if _, err := r.c.Do(ctx, http.MethodPut, Path(r.spec.ItemPath, vals), body); err != nil {
+			resp.Diagnostics.AddError("Error updating "+r.spec.TypeName, err.Error())
+			return
+		}
+	}
+	for sub := range via {
+		sb := r.body(ctx, req.Plan, req.Config, &resp.Diagnostics, func(a Attr) bool { return a.Update && a.UpdateVia == sub })
+		if len(sb) == 0 {
+			continue
+		}
+		if _, err := r.c.Do(ctx, http.MethodPut, Path(r.spec.ItemPath, vals)+sub, sb); err != nil {
+			resp.Diagnostics.AddError("Error updating "+r.spec.TypeName+" ("+sub+")", err.Error())
+			return
+		}
 	}
 	// Carry the id over, then re-read.
 	var id types.String

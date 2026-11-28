@@ -23,6 +23,8 @@ Result of the last full run: see the "Test status" section of the README (number
 | Resource | Reason |
 |----------|--------|
 | `network_acl`, `network_vlan`, `bond`, `cluster`, `cluster_nodes`, `global_acl` | A wrong value can cut off management access or change clustering; never written on a shared device. Untested, use with care. |
+| `admin_ip_range`, `interface_route`, `static_route`, `source_nat`, `destination_nat`, `virtual_interface` | Can cut off management access or change routing; never written on a shared device. Untested, use with care. |
+| `kerberos_domain_server`, `ldap_domain_server`, `radius_server`, `rsa_server` | The WAF refuses to delete the primary server unless its realm is deleted; the generic create/destroy cycle cannot complete. |
 | `access_rule` | Needs a service that uses a SAML authentication service. |
 | `jwt_url_profile`, `secure_browsing_policy` | Need pre-existing referenced objects (JWT validator policy / credential server). |
 | `saml_identity_provider` | Needs a reachable identity-provider metadata URL. |
@@ -39,9 +41,6 @@ Result of the last full run: see the "Test status" section of the README (number
   (PEM and PKCS#12/PFX with password, Base64 encoded; the WAF requires `key_type`, `assign_associated_key` and `allow_private_key_export`
   for signed certificates and does not report `assign_associated_key` faithfully, so the configured value is kept).
   Uploaded objects are create-only (a change recreates them). `self_signed_certificate` is create-only too.
-- 16 collections keyed by an IP/network instead of a name (admin_ip_range, destination_nat, geoip allowed/blocked networks,
-  interface_route, jwt_public_keys, kerberos/ldap/radius/rsa domain servers, local_host, source_nat, static_route,
-  trap_receiver, virtual_interface): the spec does not say which body field carries the key.
 - Logs, statistics, backups, import/export, firmware/Energize updates.
 
 ## Behaviour you should know

@@ -162,5 +162,9 @@
     "barracudawaf_signed_certificate.signed-certificate",
     "barracudawaf_signed_certificate.certificate-key",
     "barracudawaf_signed_certificate.certificate-password"
-  ]
+  ],
+  "update_via": {
+    "barracudawaf_service.certificate": "/ssl-security",
+    "barracudawaf_service.ecdsa-certificate": "/ssl-security"
+  }
 }

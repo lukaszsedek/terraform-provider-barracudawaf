@@ -59,6 +59,8 @@ type overrides struct {
 	// WriteOnlyTwins lists "<TF type>.<api attr>" create-only secrets that also get a write-only
 	// "<name>_wo" twin attribute so the value never reaches the state.
 	WriteOnlyTwins []string `json:"wo_twins"`
+	// UpdateVia maps "<TF type>.<api attr>" to a sub-path that receives the PUT for that attribute.
+	UpdateVia map[string]string `json:"update_via"`
 	// RenamePrefix maps a snake_case spec-file prefix to a friendlier resource prefix.
 	RenamePrefix map[string]string `json:"rename_prefix"`
 }
@@ -320,6 +322,7 @@ func attrs(tf string, post, put map[string]property, req []string, nameAPI strin
 		a.Required = contains(req, k) || contains(ov.RequiredAttrs, tf+"."+k)
 		a.WriteOnly = contains(ov.WriteOnlyAttrs, tf+"."+k)
 		a.Twin = contains(ov.WriteOnlyTwins, tf+"."+k)
+		a.UpdateVia = ov.UpdateVia[tf+"."+k]
 		a.Sensitive = sensRe.MatchString(k) || contains(ov.SensitiveAttrs, tf+"."+k) || contains(ov.SensitiveAttrs, "*."+k)
 		a.Description = strings.TrimSpace(p.Description)
 		if a.Description == "" || lidRe.MatchString(a.Description) {

@@ -38,11 +38,14 @@ type Attr struct {
 	WriteOnly bool `json:"write_only,omitempty"`
 	// Twin adds a Terraform write-only attribute "<name>_wo" that supplies the same value on create
 	// without it ever being stored in plan or state (Terraform 1.11+).
-	Twin    bool     `json:"wo_twin,omitempty"`
-	Create  bool     `json:"create,omitempty"` // accepted by POST
-	Update  bool     `json:"update,omitempty"` // accepted by PUT
-	Example string   `json:"example,omitempty"`
-	Enum    []string `json:"enum,omitempty"` // values listed by the spec (informational; not enforced)
+	Twin bool `json:"wo_twin,omitempty"`
+	// UpdateVia is a sub-path of the object (for example "/ssl-security") that must receive the PUT
+	// for this attribute, because the device rejects it on PUT of the object itself.
+	UpdateVia string   `json:"update_via,omitempty"`
+	Create    bool     `json:"create,omitempty"` // accepted by POST
+	Update    bool     `json:"update,omitempty"` // accepted by PUT
+	Example   string   `json:"example,omitempty"`
+	Enum      []string `json:"enum,omitempty"` // values listed by the spec (informational; not enforced)
 }
 
 // Spec fully describes one Terraform resource.

@@ -85,4 +85,36 @@ resource "barracudawaf_signed_certificate" "from_pem" {
 
 ## Renewal
 
-RENEWAL_PLACEHOLDER
+The WAF refuses to delete a certificate that a service uses (HTTP 406, "Certificate is bound to at least one of the Services"). Because uploaded certificates are create-only, renewing one under the same name therefore fails.
+
+Verified on firmware 12.3.0.012: put a version in the certificate name and let Terraform create the new certificate first. The service switches to it in place and the old certificate is deleted last:
+
+```terraform
+variable "cert_version" {
+  type = string # for example the Key Vault secret version, or "2025-01"
+}
+
+resource "barracudawaf_signed_certificate" "site" {
+  name                     = "site-${var.cert_version}"
+  certificate_type         = "PKCS12 Token"
+  signed_certificate       = data.azurerm_key_vault_secret.site.value
+  key_type                 = "RSA"
+  assign_associated_key    = "No"
+  allow_private_key_export = "No"
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}
+
+resource "barracudawaf_service" "site" {
+  name            = "site"
+  ip_address      = var.service_ip
+  port            = 443
+  type            = "HTTPS"
+  address_version = "IPv4"
+  certificate     = barracudawaf_signed_certificate.site.name
+}
+```
+
+Services created with Terraform can change their `certificate` in place; the provider sends it through the service's SSL settings.

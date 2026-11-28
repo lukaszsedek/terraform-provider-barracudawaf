@@ -1,7 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
+- Data sources for every resource (187) and `<name>_list` data sources for every object type (names, sorted).
+- 15 IP/key-addressed resources (geoip networks, trap receiver, local host, JWT public keys, static/interface routes, NAT, domain servers, ...).
+- Write-only twins (`signed_certificate_wo`, `certificate_key_wo`, `certificate_password_wo`) and `secrets_version` for certificate upload (Terraform 1.11+).
+- A service's `certificate`/`ecdsa_certificate` can be changed in place (sent through the SSL settings; the WAF rejects them on PUT of the service).
+- Registry documentation: provider overview, five guides, subcategories, real examples.
 - Certificate upload: `signed_certificate` (PEM or PKCS#12), `trusted_ca_certificate`, `trusted_server_certificate` (Base64 JSON, verified on firmware 12.3.0.012).
 - Fix: an HTTPS service now reads back its `certificate` (the WAF reports it in the nested "SSL Security" group).
 - Engine: `write_only` attributes keep the configured value; generator `required_attrs` / `write_only_attrs` overrides.
+
+## 0.1.0
 - Initial implementation: token-authenticated client, generic spec-driven resources (174), import, docs, mock-WAF test suite.
