@@ -19,10 +19,7 @@
     "ResponseStats",
     "SslStats",
     "SystemStats",
-    "Signed_Certificate",
     "Signed_Certificate_ocsp_stapling",
-    "Trusted_CA_Certificate",
-    "Trusted_Server_Certificate",
     "System_trusted_management_certificate"
   ],
   "list_attrs": [
@@ -114,12 +111,16 @@
     "barracudawaf_web_socket_policy_origin_protection.allow-origins",
     "barracudawaf_whitelisted_bot.host",
     "barracudawaf_whitelisted_bot.ip-address",
-    "barracudawaf_whitelisted_bot.user-agent"
+    "barracudawaf_whitelisted_bot.user-agent",
+    "barracudawaf_signed_certificate.intermediary-certificates"
   ],
   "sensitive_attrs": [
     "*.bind-password",
     "*.password",
-    "*.shared-secret"
+    "*.shared-secret",
+    "*.certificate-key",
+    "*.certificate-password",
+    "*.encrypt-password"
   ],
   "rename_prefix": {
     "rule_group": "content_rule",
@@ -127,6 +128,17 @@
     "sub_resource_integrity": "client_side_protection_sub_resource_integrity"
   },
   "create_only": [
-    "barracudawaf_self_signed_certificate.*"
+    "barracudawaf_self_signed_certificate.*",
+    "barracudawaf_signed_certificate.*",
+    "barracudawaf_trusted_ca_certificate.*",
+    "barracudawaf_trusted_server_certificate.*"
+  ],
+  "required_attrs": [
+    "barracudawaf_signed_certificate.key-type",
+    "barracudawaf_signed_certificate.assign-associated-key",
+    "barracudawaf_signed_certificate.allow-private-key-export"
+  ],
+  "write_only_attrs": [
+    "barracudawaf_signed_certificate.assign-associated-key"
   ]
 }

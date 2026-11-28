@@ -13,6 +13,9 @@ Every generated resource is exercised against a **real Barracuda WAF** (a lab VM
   the vendored spec is firmware 11.0. Other firmware versions are untested. Differences in
   your version show up as acceptance-test failures: please report them.
 
+HTTPS services with a certificate and a TLS policy, and certificate upload, are covered by `TestAccHTTPSService` and
+`TestAccCertificateUpload` (passing).
+
 Result of the last full run: see the "Test status" section of the README (numbers are written by the maintainer after each run).
 
 ## Resources that are not exercised (skipped) and why
@@ -31,10 +34,11 @@ Result of the last full run: see the "Test status" section of the README (number
 
 ## Not provided
 
-- **Certificate upload** (`signed_certificate`, `trusted_ca_certificate`, `trusted_server_certificate`,
-  `signed_certificate_ocsp_stapling`) and `system_trusted_management_certificate`: they need multipart file upload (or are
-  write-only) and are not described by the Swagger files, so they are intentionally **not** generated.
-  `self_signed_certificate` works but is create-only (the WAF rejects `PUT`; any change recreates it).
+- OCSP-stapling certificate upload (`signed_certificate_ocsp_stapling`) and `system_trusted_management_certificate`: not generated, untested.
+  Certificate upload for `signed_certificate`, `trusted_ca_certificate` and `trusted_server_certificate` **is** provided and verified
+  (PEM and PKCS#12/PFX with password, Base64 encoded; the WAF requires `key_type`, `assign_associated_key` and `allow_private_key_export`
+  for signed certificates and does not report `assign_associated_key` faithfully, so the configured value is kept).
+  Uploaded objects are create-only (a change recreates them). `self_signed_certificate` is create-only too.
 - 16 collections keyed by an IP/network instead of a name (admin_ip_range, destination_nat, geoip allowed/blocked networks,
   interface_route, jwt_public_keys, kerberos/ldap/radius/rsa domain servers, local_host, source_nat, static_route,
   trap_receiver, virtual_interface): the spec does not say which body field carries the key.

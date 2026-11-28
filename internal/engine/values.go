@@ -48,7 +48,13 @@ func flattenInto(out map[string]any, depth map[string]int, m map[string]any, lev
 		if _, nested := m[k].(map[string]any); nested || skipKeys[k] {
 			continue
 		}
-		if d, seen := depth[k]; !seen || (!deepWins && level < d) || (deepWins && level > d) {
+		d, seen := depth[k]
+		switch {
+		case !seen, !deepWins && level < d, deepWins && level > d:
+			out[k], depth[k] = m[k], level
+		case !deepWins && isEmpty(out[k]) && !isEmpty(m[k]):
+			// A parent that reports an empty value (e.g. a service's top-level "certificate")
+			// must not hide the real value reported by a nested group ("SSL Security").
 			out[k], depth[k] = m[k], level
 		}
 	}
@@ -130,4 +136,16 @@ func asList(v any) ([]string, bool) {
 // equalNorm compares strings the way the WAF does (case and surrounding whitespace insensitive).
 func equalNorm(a, b string) bool {
 	return strings.EqualFold(strings.TrimSpace(a), strings.TrimSpace(b))
+}
+
+func isEmpty(v any) bool {
+	switch t := v.(type) {
+	case nil:
+		return true
+	case string:
+		return t == ""
+	case []any:
+		return len(t) == 0
+	}
+	return false
 }

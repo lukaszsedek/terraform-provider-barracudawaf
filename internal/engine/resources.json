@@ -11066,6 +11066,133 @@
   ]
  },
  {
+  "type_name": "barracudawaf_signed_certificate",
+  "kind": "collection",
+  "collection_path": "/certificates/signed-certificate",
+  "item_path": "/certificates/signed-certificate/{name}",
+  "name_attr": "name",
+  "attrs": [
+   {
+    "api": "allow-private-key-export",
+    "tf": "allow_private_key_export",
+    "kind": "string",
+    "description": "allow private key export Allowed values: `Yes`, `No`.",
+    "required": true,
+    "sensitive": true,
+    "create": true,
+    "example": "Yes",
+    "enum": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "api": "assign-associated-key",
+    "tf": "assign_associated_key",
+    "kind": "string",
+    "description": "assign associated key Allowed values: `Yes`, `No`.",
+    "required": true,
+    "write_only": true,
+    "create": true,
+    "example": "Yes",
+    "enum": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "api": "auto-renew-cert",
+    "tf": "auto_renew_cert",
+    "kind": "string",
+    "description": "lid_45068 Allowed values: `Yes`, `No`.",
+    "create": true,
+    "example": "Yes",
+    "enum": [
+     "Yes",
+     "No"
+    ]
+   },
+   {
+    "api": "certificate-key",
+    "tf": "certificate_key",
+    "kind": "string",
+    "description": "Certificate key as a Base64 encoded string.",
+    "sensitive": true,
+    "create": true
+   },
+   {
+    "api": "certificate-password",
+    "tf": "certificate_password",
+    "kind": "string",
+    "description": "certificate password",
+    "sensitive": true,
+    "create": true
+   },
+   {
+    "api": "certificate-type",
+    "tf": "certificate_type",
+    "kind": "string",
+    "description": "certificate type Allowed values: `PKCS12 Token`, `PEM Certificate`.",
+    "create": true,
+    "example": "PKCS12 Token",
+    "enum": [
+     "PKCS12 Token",
+     "PEM Certificate"
+    ]
+   },
+   {
+    "api": "intermediary-certificates",
+    "tf": "intermediary_certificates",
+    "kind": "list",
+    "description": "List of Base64 encoded Intermediary Certificate strings.",
+    "create": true
+   },
+   {
+    "api": "key-type",
+    "tf": "key_type",
+    "kind": "string",
+    "description": "Select Key Type: Allowed values: `RSA`, `ECDSA`.",
+    "required": true,
+    "create": true,
+    "example": "RSA",
+    "enum": [
+     "RSA",
+     "ECDSA"
+    ]
+   },
+   {
+    "api": "name",
+    "tf": "name",
+    "kind": "string",
+    "description": "Certificate Name",
+    "required": true,
+    "create": true
+   },
+   {
+    "api": "schedule-renewal-day",
+    "tf": "schedule_renewal_day",
+    "kind": "string",
+    "description": "lid_45069 Allowed values: `15 days`, `30 days`, `45 days`, `60 days`, `90 days`.",
+    "create": true,
+    "example": "15 days",
+    "enum": [
+     "15 days",
+     "30 days",
+     "45 days",
+     "60 days",
+     "90 days"
+    ]
+   },
+   {
+    "api": "signed-certificate",
+    "tf": "signed_certificate",
+    "kind": "string",
+    "description": "Signed Certificate content as a Base64 encoded string.",
+    "create": true
+   }
+  ]
+ },
+ {
   "type_name": "barracudawaf_ssl_crl",
   "kind": "collection",
   "collection_path": "/services/{service_name}/client-certificate-crls",
@@ -23508,6 +23635,30 @@
   ]
  },
  {
+  "type_name": "barracudawaf_trusted_ca_certificate",
+  "kind": "collection",
+  "collection_path": "/certificates/trusted-ca-certificate",
+  "item_path": "/certificates/trusted-ca-certificate/{name}",
+  "name_attr": "name",
+  "attrs": [
+   {
+    "api": "certificate",
+    "tf": "certificate",
+    "kind": "string",
+    "description": "Trusted CA Certificate content as a Base64 encoded string.",
+    "create": true
+   },
+   {
+    "api": "name",
+    "tf": "name",
+    "kind": "string",
+    "description": "Certificate Name",
+    "required": true,
+    "create": true
+   }
+  ]
+ },
+ {
   "type_name": "barracudawaf_trusted_host",
   "kind": "collection",
   "collection_path": "/trusted-host-groups/{trusted_host_group_name}/trusted-hosts",
@@ -23595,6 +23746,30 @@
     "tf": "name",
     "kind": "string",
     "description": "Trusted Host Group Name",
+    "required": true,
+    "create": true
+   }
+  ]
+ },
+ {
+  "type_name": "barracudawaf_trusted_server_certificate",
+  "kind": "collection",
+  "collection_path": "/certificates/trusted-server-certificate",
+  "item_path": "/certificates/trusted-server-certificate/{name}",
+  "name_attr": "name",
+  "attrs": [
+   {
+    "api": "certificate",
+    "tf": "certificate",
+    "kind": "string",
+    "description": "Trusted Server Certificate content as a Base64 encoded string.",
+    "create": true
+   },
+   {
+    "api": "name",
+    "tf": "name",
+    "kind": "string",
+    "description": "Certificate Name",
     "required": true,
     "create": true
    }

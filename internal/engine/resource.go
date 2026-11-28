@@ -382,6 +382,9 @@ func (r *Resource) refresh(ctx context.Context, prior getter, st setter, vals ma
 // not return (write-only secrets) keep the prior value.
 func (r *Resource) reconcile(ctx context.Context, a Attr, old attr.Value, api any, d *diag.Diagnostics) attr.Value {
 	known := !old.IsNull() && !old.IsUnknown()
+	if a.WriteOnly && known {
+		return old
+	}
 	switch a.Kind {
 	case KindInt:
 		o := old.(types.Int64)

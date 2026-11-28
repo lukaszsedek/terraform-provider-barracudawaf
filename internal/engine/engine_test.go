@@ -163,3 +163,17 @@ func TestAllEmbeddedSpecsAreValid(t *testing.T) {
 		}
 	}
 }
+
+func TestFlattenCollectionPrefersNonEmptyOverEmptyParent(t *testing.T) {
+	body := map[string]any{"data": map[string]any{"svc": map[string]any{
+		"certificate": "", "status": "On",
+		"SSL Security": map[string]any{"certificate": "mycert", "status": "Off"},
+	}}}
+	got := Flatten(body)
+	if got["certificate"] != "mycert" {
+		t.Errorf("certificate = %v, want mycert", got["certificate"])
+	}
+	if got["status"] != "On" {
+		t.Errorf("status = %v, want the parent's On", got["status"])
+	}
+}

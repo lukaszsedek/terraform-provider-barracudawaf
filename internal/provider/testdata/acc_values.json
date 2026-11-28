@@ -295,5 +295,14 @@
     "_noflip": [
       "active_on"
     ]
+  },
+  "barracudawaf_signed_certificate": {
+    "_skip": "needs real certificate content; covered by TestAccCertificateUpload"
+  },
+  "barracudawaf_trusted_ca_certificate": {
+    "_skip": "needs real certificate content; covered by TestAccCertificateUpload"
+  },
+  "barracudawaf_trusted_server_certificate": {
+    "_skip": "needs real certificate content; covered by TestAccCertificateUpload"
   }
 }

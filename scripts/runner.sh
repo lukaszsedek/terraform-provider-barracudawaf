@@ -30,6 +30,12 @@ while true; do
         echo running-sweep > "$dir/status"
         go test ./internal/provider -run '^TestAccSweep$' -v -count=1 > "$dir/out.log" 2>&1
         echo "done $?" > "$dir/status" ;;
+      test\ *)
+        re=${req#test }
+        if [[ ! "$re" =~ ^[A-Za-z0-9_|^\$()]*$ ]] || [[ "$re" != *TestAcc* && "$re" != "^"* ]]; then echo "rejected-regex" > "$dir/status"; continue; fi
+        echo "running test $re" > "$dir/status"
+        go test ./internal/provider -run "$re" -v -count=1 -timeout 2h > "$dir/out.log" 2>&1
+        echo "done $?" > "$dir/status" ;;
       acc\ *)
         re=${req#acc }
         if [[ ! "$re" =~ ^[A-Za-z0-9_|.^\$*()+-]*$ ]]; then echo "rejected-regex" > "$dir/status"; continue; fi

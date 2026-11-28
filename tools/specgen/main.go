@@ -47,6 +47,12 @@ type overrides struct {
 	// CreateOnly lists "<TF type>.*" entries whose objects cannot be updated in place on the
 	// device even though the spec has a PUT body: every change recreates the object.
 	CreateOnly []string `json:"create_only"`
+	// RequiredAttrs lists "<TF type>.<api attr>" entries the device needs although the spec
+	// does not mark them required (found against a real device).
+	RequiredAttrs []string `json:"required_attrs"`
+	// WriteOnlyAttrs lists "<TF type>.<api attr>" entries the device accepts but reports back
+	// differently (the configured value is kept in state).
+	WriteOnlyAttrs []string `json:"write_only_attrs"`
 	// RenamePrefix maps a snake_case spec-file prefix to a friendlier resource prefix.
 	RenamePrefix map[string]string `json:"rename_prefix"`
 }
@@ -297,7 +303,8 @@ func attrs(tf string, post, put map[string]property, req []string, nameAPI strin
 		case contains(ov.ListAttrs, tf+"."+k):
 			a.Kind = engine.KindList
 		}
-		a.Required = contains(req, k)
+		a.Required = contains(req, k) || contains(ov.RequiredAttrs, tf+"."+k)
+		a.WriteOnly = contains(ov.WriteOnlyAttrs, tf+"."+k)
 		a.Sensitive = sensRe.MatchString(k) || contains(ov.SensitiveAttrs, tf+"."+k) || contains(ov.SensitiveAttrs, "*."+k)
 		a.Description = strings.TrimSpace(p.Description)
 		if a.Description == "" {

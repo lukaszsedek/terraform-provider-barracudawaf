@@ -1,0 +1,175 @@
+package provider_test
+
+import (
+	crand "crypto/rand"
+	"crypto/rsa"
+	"crypto/x509"
+	"crypto/x509/pkix"
+	"encoding/base64"
+	"encoding/pem"
+	"fmt"
+	"math/big"
+	"math/rand"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+)
+
+// TestAccHTTPSService creates a self-signed certificate, an HTTPS service that uses it,
+// a server and a TLS policy; changes the TLS policy in place; imports; destroys.
+// Run with scripts/testhttps.sh (needs a real lab WAF).
+func TestAccHTTPSService(t *testing.T) {
+	n := rand.Intn(1_000_000) //nolint:gosec // test naming only
+	cert, svc := fmt.Sprintf("tfaccc%d", n), fmt.Sprintf("tfacch%d", n)
+	cfg := func(tls11 string) string {
+		return fmt.Sprintf(`
+provider "barracudawaf" {}
+
+resource "barracudawaf_self_signed_certificate" "t" {
+  name         = %[1]q
+  common_name  = "tfacc.example.com"
+  country_code = "US"
+}
+
+resource "barracudawaf_service" "t" {
+  name            = %[2]q
+  ip_address      = %[3]q
+  port            = 8446
+  type            = "HTTPS"
+  address_version = "IPv4"
+  certificate     = barracudawaf_self_signed_certificate.t.name
+}
+
+resource "barracudawaf_server" "t" {
+  service_name = barracudawaf_service.t.name
+  name         = "backend"
+  ip_address   = "192.0.2.10"
+  port         = 80
+}
+
+resource "barracudawaf_service_ssl_security" "t" {
+  service_name   = barracudawaf_service.t.name
+  enable_ssl_3   = "No"
+  enable_tls_1   = "No"
+  enable_tls_1_1 = %[4]q
+  enable_tls_1_2 = "Yes"
+  enable_tls_1_3 = "Yes"
+}
+`, cert, svc, os.Getenv("BARRACUDAWAF_ACC_IP"), tls11)
+	}
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { accPreCheck(t) },
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{
+			{Config: cfg("No"), Check: resource.ComposeTestCheckFunc(
+				resource.TestCheckResourceAttr("barracudawaf_service.t", "type", "HTTPS"),
+				resource.TestCheckResourceAttr("barracudawaf_service.t", "certificate", cert),
+				resource.TestCheckResourceAttr("barracudawaf_service_ssl_security.t", "enable_tls_1_1", "No"),
+			)},
+			{Config: cfg("Yes"), Check: resource.TestCheckResourceAttr("barracudawaf_service_ssl_security.t", "enable_tls_1_1", "Yes")},
+			{ResourceName: "barracudawaf_service.t", ImportState: true, ImportStateId: svc, ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{"dps_enabled"}},
+		},
+	})
+}
+
+// TestAccCertificateUpload uploads a throwaway self-signed certificate (generated here with
+// crypto/x509; PEM, Base64 encoded as the API documents) as signed and trusted-CA certificates.
+func TestAccCertificateUpload(t *testing.T) {
+	certPEM, keyPEM := throwawayCert(t)
+	pfx := throwawayPFX(t, certPEM, keyPEM, "Tfacc-pfx-1")
+	b64 := func(s string) string { return base64.StdEncoding.EncodeToString([]byte(s)) }
+	n := rand.Intn(1_000_000) //nolint:gosec // test naming only
+	cfg := fmt.Sprintf(`
+provider "barracudawaf" {}
+
+resource "barracudawaf_signed_certificate" "t" {
+  name               = "tfaccs%[1]d"
+  certificate_type   = "PEM Certificate"
+  signed_certificate = %[2]q
+  certificate_key    = %[3]q
+  key_type           = "RSA"
+
+  assign_associated_key    = "No"
+  allow_private_key_export = "Yes"
+}
+
+# PKCS#12 bundle, the format Azure Key Vault hands out (Base64 PFX + password).
+resource "barracudawaf_signed_certificate" "pfx" {
+  name                     = "tfaccp%[1]d"
+  certificate_type         = "PKCS12 Token"
+  signed_certificate       = %[4]q
+  certificate_password     = "Tfacc-pfx-1"
+  key_type                 = "RSA"
+  assign_associated_key    = "No"
+  allow_private_key_export = "Yes"
+}
+
+resource "barracudawaf_trusted_ca_certificate" "t" {
+  name        = "tfaccca%[1]d"
+  certificate = %[2]q
+}
+
+resource "barracudawaf_trusted_server_certificate" "t" {
+  name        = "tfaccts%[1]d"
+  certificate = %[2]q
+}
+`, n, b64(certPEM), b64(keyPEM), b64(string(pfx)))
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { accPreCheck(t) },
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{
+			{Config: cfg},
+			{ResourceName: "barracudawaf_trusted_ca_certificate.t", ImportState: true,
+				ImportStateId: fmt.Sprintf("tfaccca%d", n), ImportStateVerify: true, ImportStateVerifyIgnore: []string{"certificate"}},
+		},
+	})
+}
+
+func throwawayCert(t *testing.T) (certPEM, keyPEM string) {
+	t.Helper()
+	key, err := rsa.GenerateKey(crand.Reader, 2048)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tpl := &x509.Certificate{
+		SerialNumber: big.NewInt(time.Now().UnixNano()), Subject: pkix.Name{CommonName: "tfacc-upload.example.com"},
+		NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(24 * time.Hour),
+		KeyUsage: x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign, BasicConstraintsValid: true, IsCA: true,
+	}
+	der, err := x509.CreateCertificate(crand.Reader, tpl, tpl, &key.PublicKey, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})),
+		string(pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: x509.MarshalPKCS1PrivateKey(key)}))
+}
+
+// throwawayPFX builds a PKCS#12 bundle with the openssl CLI (skips the test when it is missing).
+func throwawayPFX(t *testing.T, certPEM, keyPEM, password string) []byte {
+	t.Helper()
+	if _, err := exec.LookPath("openssl"); err != nil {
+		t.Skip("openssl not available")
+	}
+	dir := t.TempDir()
+	crt, key, out := filepath.Join(dir, "c.pem"), filepath.Join(dir, "k.pem"), filepath.Join(dir, "b.pfx")
+	if err := os.WriteFile(crt, []byte(certPEM), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(key, []byte(keyPEM), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("openssl", "pkcs12", "-export", "-inkey", key, "-in", crt, "-out", out, "-passout", "pass:"+password) //nolint:gosec // fixed args, temp files
+	if b, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("openssl: %v: %s", err, b)
+	}
+	b, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}

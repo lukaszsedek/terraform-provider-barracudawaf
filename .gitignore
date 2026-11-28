@@ -14,3 +14,4 @@ override.tf
 .claude/settings.local.json
 .DS_Store
 .runner/
+.runner-*.log

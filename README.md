@@ -5,7 +5,7 @@ settings, ...) with Terraform through the official **REST API v3.2**. Built with
 [terraform-plugin-framework](https://github.com/hashicorp/terraform-plugin-framework); resources are generated from
 Barracuda's published OpenAPI specification, so coverage tracks the API instead of drifting from it.
 
-> **Status: v0.x, pre-release.** Tested against a real Barracuda WAF (see [Test status](#test-status)); 16 of the 169
+> **Status: v0.x, pre-release.** Tested against a real Barracuda WAF (see [Test status](#test-status)); 16 of the 172
 > resources are not exercised and a few have known gaps, all listed in [COMPATIBILITY.md](COMPATIBILITY.md).
 > Try it on a lab device before production.
 
@@ -45,11 +45,12 @@ Full reference: [docs/](docs/index.md). A larger example is in [examples/complet
 
 ## What is covered
 
-169 resources generated from `spec/v3.2`: 79 *collection* objects (create/read/update/delete/import, e.g. `barracudawaf_service`,
+172 resources generated from `spec/v3.2`: 82 *collection* objects (create/read/update/delete/import, e.g. `barracudawaf_service`,
 `barracudawaf_server`, `barracudawaf_content_rule`, `barracudawaf_security_policy`, `barracudawaf_trusted_server_certificate`) and
 90 *singleton* settings (e.g. `barracudawaf_service_ssl_security`, `barracudawaf_system_dns`).
 Singletons always exist on the device: creating one adopts and updates it, destroying it only removes it from state.
-Not covered yet: 16 collections keyed by IP/network address, certificate file upload, logs/statistics, backups and import/export actions.
+Certificates (`signed_certificate` as PEM or PKCS#12/PFX, `trusted_ca_certificate`, `trusted_server_certificate`) are uploaded as Base64 text, so values can come straight from Azure Key Vault; see [examples/certificates](examples/certificates).
+Not covered yet: 16 collections keyed by IP/network address, OCSP-stapling and management-certificate upload, logs/statistics, backups and import/export actions.
 See [COMPATIBILITY.md](COMPATIBILITY.md).
 
 ## Test status
@@ -57,7 +58,7 @@ See [COMPATIBILITY.md](COMPATIBILITY.md).
 | Suite | What it proves | Result |
 |-------|----------------|--------|
 | Unit + mock-WAF tests (`make test`, runs real Terraform) | client, engine, generator, lifecycle against an in-process fake | passing, `-race` |
-| Real-device acceptance run, every resource (`make testacc` / `scripts/runner.sh`) | create/update/import/destroy (collections), set+import (settings groups), read-only import (device-wide settings) | **153 passed, 0 failed, 16 skipped** of 169 |
+| Real-device acceptance run, every resource (`make testacc` / `scripts/runner.sh`) | create/update/import/destroy (collections), set+import (settings groups), read-only import (device-wide settings) | **153 passed, 0 failed, 16 skipped** of 172 (the 3 certificate-upload resources are skipped in the generic run and covered, passing, by `TestAccCertificateUpload` together with `TestAccHTTPSService`) |
 
 The 16 skipped resources need extra infrastructure (certificates, SAML, referenced objects) or could cut off management
 access, or have documented issues; the list and reasons are in [COMPATIBILITY.md](COMPATIBILITY.md). The device was a single
