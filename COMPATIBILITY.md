@@ -9,7 +9,8 @@ Every generated resource is exercised against a **real Barracuda WAF** (a lab VM
   import-equals-state checks, under a `tfacc` name prefix. Parent objects are created automatically.
 - **Settings below a service/policy/server**: set on a fixture object (one attribute is changed in place), then imported.
 - **Device-wide settings** (no parent, e.g. DNS, management access): **read-only import only**. They are never written by the tests.
-- The firmware version of the lab VM was **not recorded by the tests**; the spec itself is firmware 11.0. Differences in
+- The lab VM runs firmware **12.3.0.012 (2025-09-17)**, as reported by the owner (the tests themselves did not record it);
+  the vendored spec is firmware 11.0. Other firmware versions are untested. Differences in
   your version show up as acceptance-test failures: please report them.
 
 Result of the last full run: see the "Test status" section of the README (numbers are written by the maintainer after each run).

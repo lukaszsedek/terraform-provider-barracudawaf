@@ -61,7 +61,7 @@ See [COMPATIBILITY.md](COMPATIBILITY.md).
 
 The 16 skipped resources need extra infrastructure (certificates, SAML, referenced objects) or could cut off management
 access, or have documented issues; the list and reasons are in [COMPATIBILITY.md](COMPATIBILITY.md). The device was a single
-lab VM; its firmware version was not recorded by the test run.
+lab VM; it runs firmware 12.3.0.012 (2025-09-17), as reported by the maintainer (the test run itself did not record it).
 
 ## Import
 
