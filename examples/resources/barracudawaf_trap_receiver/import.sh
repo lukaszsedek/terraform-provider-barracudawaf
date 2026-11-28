@@ -1,0 +1,1 @@
+terraform import barracudawaf_trap_receiver.example trap_receiver_example

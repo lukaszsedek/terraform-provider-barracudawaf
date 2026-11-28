@@ -140,5 +140,27 @@
   ],
   "write_only_attrs": [
     "barracudawaf_signed_certificate.assign-associated-key"
+  ],
+  "name_attrs": {
+    "barracudawaf_admin_ip_range": "ip-address",
+    "barracudawaf_destination_nat": "pre-destination-address",
+    "barracudawaf_geoip_allowed_networks": "allow-ip",
+    "barracudawaf_geoip_blocked_networks": "block-ip",
+    "barracudawaf_interface_route": "ip-address",
+    "barracudawaf_jwt_public_keys": "public-keys-name",
+    "barracudawaf_kerberos_domain_server": "ip-address",
+    "barracudawaf_ldap_domain_server": "ip-address",
+    "barracudawaf_radius_server": "ip-address",
+    "barracudawaf_rsa_server": "ip-address",
+    "barracudawaf_local_host": "hostname",
+    "barracudawaf_source_nat": "pre-source-address",
+    "barracudawaf_static_route": "ip-address",
+    "barracudawaf_trap_receiver": "ip-address",
+    "barracudawaf_virtual_interface": "ip-address"
+  },
+  "wo_twins": [
+    "barracudawaf_signed_certificate.signed-certificate",
+    "barracudawaf_signed_certificate.certificate-key",
+    "barracudawaf_signed_certificate.certificate-password"
   ]
 }

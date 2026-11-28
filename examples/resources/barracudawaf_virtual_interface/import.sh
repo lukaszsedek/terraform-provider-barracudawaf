@@ -1,0 +1,1 @@
+terraform import barracudawaf_virtual_interface.example virtual_interface_example

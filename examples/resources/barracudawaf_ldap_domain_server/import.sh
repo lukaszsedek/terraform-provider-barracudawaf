@@ -1,0 +1,1 @@
+terraform import barracudawaf_ldap_domain_server.example example_realm_name/ldap_domain_server_example

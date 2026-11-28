@@ -1,0 +1,1 @@
+terraform import barracudawaf_interface_route.example interface_route_example

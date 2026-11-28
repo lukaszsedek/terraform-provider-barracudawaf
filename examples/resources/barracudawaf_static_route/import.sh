@@ -1,0 +1,1 @@
+terraform import barracudawaf_static_route.example static_route_example

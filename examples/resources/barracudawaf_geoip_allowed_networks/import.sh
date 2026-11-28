@@ -1,0 +1,1 @@
+terraform import barracudawaf_geoip_allowed_networks.example example_service_name/geoip_allowed_networks_example

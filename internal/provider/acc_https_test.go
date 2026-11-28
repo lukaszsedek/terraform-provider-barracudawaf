@@ -17,6 +17,8 @@ import (
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+
+	"github.com/lukaszsedek/terraform-provider-barracudawaf/internal/engine"
 )
 
 // TestAccHTTPSService creates a self-signed certificate, an HTTPS service that uses it,
@@ -59,6 +61,14 @@ resource "barracudawaf_service_ssl_security" "t" {
   enable_tls_1_2 = "Yes"
   enable_tls_1_3 = "Yes"
 }
+
+data "barracudawaf_service_list" "all" {
+  depends_on = [barracudawaf_service.t]
+}
+
+data "barracudawaf_service_ssl_security" "t" {
+  service_name = barracudawaf_service_ssl_security.t.service_name
+}
 `, cert, svc, os.Getenv("BARRACUDAWAF_ACC_IP"), tls11)
 	}
 	resource.Test(t, resource.TestCase{
@@ -69,6 +79,13 @@ resource "barracudawaf_service_ssl_security" "t" {
 				resource.TestCheckResourceAttr("barracudawaf_service.t", "type", "HTTPS"),
 				resource.TestCheckResourceAttr("barracudawaf_service.t", "certificate", cert),
 				resource.TestCheckResourceAttr("barracudawaf_service_ssl_security.t", "enable_tls_1_1", "No"),
+				resource.TestCheckResourceAttr("data.barracudawaf_service_ssl_security.t", "certificate", cert),
+				resource.TestCheckResourceAttrWith("data.barracudawaf_service_list.all", "names.#", func(v string) error {
+					if v == "0" {
+						return fmt.Errorf("service list is empty")
+					}
+					return nil
+				}),
 			)},
 			{Config: cfg("Yes"), Check: resource.TestCheckResourceAttr("barracudawaf_service_ssl_security.t", "enable_tls_1_1", "Yes")},
 			{ResourceName: "barracudawaf_service.t", ImportState: true, ImportStateId: svc, ImportStateVerify: true,
@@ -172,4 +189,26 @@ func throwawayPFX(t *testing.T, certPEM, keyPEM, password string) []byte {
 		t.Fatal(err)
 	}
 	return b
+}
+
+// TestAccDataSourcesReadOnly reads every device-wide settings group (no parent) through its
+// data source on a real WAF. It only reads; nothing is written.
+func TestAccDataSourcesReadOnly(t *testing.T) {
+	e := newAccEnv(t)
+	for _, s := range e.specs {
+		if s.Kind == engine.KindCollection || len(s.Parents) != 0 {
+			continue
+		}
+		s := s
+		t.Run(s.TypeName, func(t *testing.T) {
+			resource.Test(t, resource.TestCase{
+				PreCheck:                 func() { accPreCheck(t) },
+				ProtoV6ProviderFactories: factories,
+				Steps: []resource.TestStep{{
+					Config: fmt.Sprintf("provider \"barracudawaf\" {}\ndata %q \"x\" {}\n", s.TypeName),
+					Check:  resource.TestCheckResourceAttr("data."+s.TypeName+".x", "id", "singleton"),
+				}},
+			})
+		})
+	}
 }

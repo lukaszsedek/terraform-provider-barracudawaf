@@ -1,0 +1,1 @@
+terraform import barracudawaf_local_host.example local_host_example

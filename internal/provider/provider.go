@@ -125,4 +125,17 @@ func (p *wafProvider) Resources(_ context.Context) []func() resource.Resource {
 	return out
 }
 
-func (p *wafProvider) DataSources(_ context.Context) []func() datasource.DataSource { return nil }
+func (p *wafProvider) DataSources(_ context.Context) []func() datasource.DataSource {
+	specs, err := engine.LoadSpecs()
+	if err != nil {
+		panic(err) // embedded data is validated by tests
+	}
+	out := make([]func() datasource.DataSource, 0, len(specs))
+	for _, s := range specs {
+		out = append(out, engine.NewDataSource(s))
+		if s.Kind == engine.KindCollection {
+			out = append(out, engine.NewListDataSource(s))
+		}
+	}
+	return out
+}

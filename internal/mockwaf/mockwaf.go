@@ -177,6 +177,17 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 	case http.MethodGet:
 		cur, exists := s.objects[p]
 		if !exists {
+			// collection listing: {"data": {"<name>": {...}}}
+			children := map[string]any{}
+			for k, v := range s.objects {
+				if strings.HasPrefix(k, p+"/") && !strings.Contains(strings.TrimPrefix(k, p+"/"), "/") {
+					children[strings.TrimPrefix(k, p+"/")] = v
+				}
+			}
+			if len(children) > 0 {
+				writeJSON(w, 200, map[string]any{"data": children})
+				return
+			}
 			writeJSON(w, 404, map[string]any{"error": "Resource not found"})
 			return
 		}

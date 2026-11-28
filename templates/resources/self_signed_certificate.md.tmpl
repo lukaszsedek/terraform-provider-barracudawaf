@@ -1,0 +1,23 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.ProviderName}}"
+subcategory: "Certificates"
+description: |-
+  {{.Description | plainmarkdown | trimspace | prefixlines "  "}}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{.Description | trimspace}}
+
+{{ if .HasExample }}## Example Usage
+
+{{tffile .ExampleFile}}
+
+{{ end }}{{.SchemaMarkdown | trimspace}}
+{{ if .HasImport }}
+## Import
+
+Import an existing object using its identifier (parent names and object name joined by `/`).
+
+{{codefile "shell" .ImportFile}}
+{{ end }}

@@ -3,5 +3,5 @@ resource "barracudawaf_json_key_profile" "example" {
   json_profile_name = "example_json_profile_name"
   name = "json_key_profile_example"
   key = "example"
-  value_class = "example"
+  value_class = "CommentSpam"
 }

@@ -18,12 +18,18 @@ import (
 // skipWrites lists resources that are never written on a shared lab device because a
 // wrong value can cut off management access or alter networking/clustering.
 var skipWrites = map[string]string{
-	"barracudawaf_network_acl":   "network firewall rules can block management access",
-	"barracudawaf_network_vlan":  "network reconfiguration",
-	"barracudawaf_bond":          "network reconfiguration",
-	"barracudawaf_cluster":       "cluster membership",
-	"barracudawaf_cluster_nodes": "cluster membership",
-	"barracudawaf_global_acl":    "can deny all traffic",
+	"barracudawaf_network_acl":       "network firewall rules can block management access",
+	"barracudawaf_network_vlan":      "network reconfiguration",
+	"barracudawaf_bond":              "network reconfiguration",
+	"barracudawaf_cluster":           "cluster membership",
+	"barracudawaf_cluster_nodes":     "cluster membership",
+	"barracudawaf_global_acl":        "can deny all traffic",
+	"barracudawaf_admin_ip_range":    "restricts management access",
+	"barracudawaf_interface_route":   "network reconfiguration",
+	"barracudawaf_static_route":      "network reconfiguration",
+	"barracudawaf_source_nat":        "network reconfiguration",
+	"barracudawaf_destination_nat":   "network reconfiguration",
+	"barracudawaf_virtual_interface": "network reconfiguration",
 }
 
 // TestAccAllResources exercises every generated resource against a real WAF:
@@ -69,6 +75,9 @@ func (e *accEnv) runSpec(t *testing.T, s engine.Spec) {
 	}
 
 	name := "tfacc" + e.run
+	if v, ok := e.override(s.TypeName, s.NameAttr); ok { // keys that must be IP addresses
+		name = v
+	}
 	render := func(alt bool, extra *engine.Attr) string {
 		var b strings.Builder
 		b.WriteString(providerBlock)

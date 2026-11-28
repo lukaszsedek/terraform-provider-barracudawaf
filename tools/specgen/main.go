@@ -53,6 +53,12 @@ type overrides struct {
 	// WriteOnlyAttrs lists "<TF type>.<api attr>" entries the device accepts but reports back
 	// differently (the configured value is kept in state).
 	WriteOnlyAttrs []string `json:"write_only_attrs"`
+	// NameAttrs maps a TF type to the POST attribute that carries the object key, for collections
+	// whose path parameter (an IP address, say) cannot be matched to an attribute automatically.
+	NameAttrs map[string]string `json:"name_attrs"`
+	// WriteOnlyTwins lists "<TF type>.<api attr>" create-only secrets that also get a write-only
+	// "<name>_wo" twin attribute so the value never reaches the state.
+	WriteOnlyTwins []string `json:"wo_twins"`
 	// RenamePrefix maps a snake_case spec-file prefix to a friendlier resource prefix.
 	RenamePrefix map[string]string `json:"rename_prefix"`
 }
@@ -139,6 +145,9 @@ func main() {
 			writeExample(*ex, s)
 		}
 	}
+	if *ex != "" {
+		writeTemplates("templates", specs)
+	}
 	fmt.Printf("generated %d resources, skipped %d\n", len(specs), len(skipped))
 	for _, s := range skipped {
 		fmt.Println("  skipped:", s)
@@ -211,6 +220,11 @@ func classify(tf string, sw *swagger, ov *overrides) (*engine.Spec, string) {
 				if snake(k) == snake(raw) {
 					nameAPI = k
 				}
+			}
+		}
+		if want, ok := ov.NameAttrs[tf]; ok {
+			if _, in := post[want]; in {
+				nameAPI = want
 			}
 		}
 		if nameAPI == "" {
@@ -305,17 +319,23 @@ func attrs(tf string, post, put map[string]property, req []string, nameAPI strin
 		}
 		a.Required = contains(req, k) || contains(ov.RequiredAttrs, tf+"."+k)
 		a.WriteOnly = contains(ov.WriteOnlyAttrs, tf+"."+k)
+		a.Twin = contains(ov.WriteOnlyTwins, tf+"."+k)
 		a.Sensitive = sensRe.MatchString(k) || contains(ov.SensitiveAttrs, tf+"."+k) || contains(ov.SensitiveAttrs, "*."+k)
 		a.Description = strings.TrimSpace(p.Description)
-		if a.Description == "" {
-			a.Description = strings.ReplaceAll(k, "-", " ")
+		if a.Description == "" || lidRe.MatchString(a.Description) {
+			a.Description = humanize(k)
 		}
-		a.Enum = p.Enum
-		if len(p.Enum) > 0 {
-			a.Description += " Allowed values: `" + strings.Join(p.Enum, "`, `") + "`."
-			if len(p.Enum) > 0 {
-				a.Example = p.Enum[0]
+		if !strings.HasSuffix(a.Description, ".") {
+			a.Description += "."
+		}
+		for _, e := range p.Enum {
+			if e != "" {
+				a.Enum = append(a.Enum, e)
 			}
+		}
+		if len(a.Enum) > 0 {
+			a.Description += " Allowed values: `" + strings.Join(a.Enum, "`, `") + "`."
+			a.Example = a.Enum[0]
 		}
 		if post != nil && k == nameAPI {
 			a.Required = true
@@ -325,9 +345,25 @@ func attrs(tf string, post, put map[string]property, req []string, nameAPI strin
 	return out
 }
 
+var lidRe = regexp.MustCompile(`^lid_\d+$`)
+
+// humanize turns an API attribute name such as "enable-hsts" into "Enable hsts".
+func humanize(k string) string {
+	t := strings.ReplaceAll(strings.ReplaceAll(k, "-", " "), "_", " ")
+	if t == "" {
+		return t
+	}
+	return strings.ToUpper(t[:1]) + t[1:]
+}
+
 func writeExample(root string, s engine.Spec) {
 	dir := filepath.Join(root, s.TypeName)
 	_ = os.MkdirAll(dir, 0o755)
+	if hand, err := os.ReadFile(filepath.Join("tools", "specgen", "examples", s.TypeName+".tf")); err == nil {
+		_ = os.WriteFile(filepath.Join(dir, "resource.tf"), hand, 0o644)
+		writeImport(dir, s)
+		return
+	}
 	var b strings.Builder
 	label := strings.TrimPrefix(s.TypeName, "barracudawaf_")
 	fmt.Fprintf(&b, "resource %q %q {\n", s.TypeName, "example")
@@ -356,6 +392,11 @@ func writeExample(root string, s engine.Spec) {
 	}
 	b.WriteString("}\n")
 	_ = os.WriteFile(filepath.Join(dir, "resource.tf"), []byte(b.String()), 0o644)
+	writeImport(dir, s)
+}
+
+func writeImport(dir string, s engine.Spec) {
+	label := strings.TrimPrefix(s.TypeName, "barracudawaf_")
 	if s.Kind == engine.KindCollection {
 		parts := []string{}
 		for _, p := range s.Parents {
@@ -379,4 +420,49 @@ func contains(l []string, s string) bool {
 func fatal(err error) {
 	fmt.Fprintln(os.Stderr, "specgen:", err)
 	os.Exit(1)
+}
+
+var categories = []struct{ name, re string }{
+	{"Certificates", `certificate|ssl_crl`},
+	{"SSL and TLS", `ssl|tls|sni|ocsp|instant`},
+	{"Authentication and Access", `authentication|ldap|radius|kerberos|rsa_|saml|oidc|identity|access_rule|jwt|credential|local_group|local_user|^barracudawaf_user|authorization|secure_browsing`},
+	{"Network and System", `^barracudawaf_system|ntp|syslog|dns|trap|admin_|cluster|bond|network|vlan|interface|route|_nat|_acl|local_host|email|location|smtp|snmp|virtual`},
+	{"Services and Servers", `^barracudawaf_(service|server|vsite|content_rule|rule_group|trusted_host|geo|url_|http_|response_page|preferred)`},
+}
+
+func category(tf string) string {
+	for _, c := range categories {
+		if regexp.MustCompile(c.re).MatchString(tf) {
+			return c.name
+		}
+	}
+	return "Web Application Security"
+}
+
+// writeTemplates writes tfplugindocs templates so every page carries a subcategory, the example
+// and (for collections) the import command.
+func writeTemplates(root string, specs []engine.Spec) {
+	for _, kind := range []string{"resources", "data-sources"} {
+		_ = os.RemoveAll(filepath.Join(root, kind))
+		_ = os.MkdirAll(filepath.Join(root, kind), 0o755)
+	}
+	page := func(kind, name, sub string, imp bool) string {
+		tmpl := "---\npage_title: \"{{.Name}} {{.Type}} - {{.ProviderName}}\"\nsubcategory: \"" + sub + "\"\ndescription: |-\n  {{.Description | plainmarkdown | trimspace | prefixlines \"  \"}}\n---\n\n" +
+			"# {{.Name}} ({{.Type}})\n\n{{.Description | trimspace}}\n\n" +
+			"{{ if .HasExample }}## Example Usage\n\n{{tffile .ExampleFile}}\n\n{{ end }}" +
+			"{{.SchemaMarkdown | trimspace}}\n"
+		if imp {
+			tmpl += "{{ if .HasImport }}\n## Import\n\nImport an existing object using its identifier (parent names and object name joined by `/`).\n\n{{codefile \"shell\" .ImportFile}}\n{{ end }}"
+		}
+		return tmpl
+	}
+	for _, s := range specs {
+		name := strings.TrimPrefix(s.TypeName, "barracudawaf_")
+		sub := category(s.TypeName)
+		_ = os.WriteFile(filepath.Join(root, "resources", name+".md.tmpl"), []byte(page("resources", name, sub, true)), 0o644)
+		_ = os.WriteFile(filepath.Join(root, "data-sources", name+".md.tmpl"), []byte(page("data-sources", name, sub, false)), 0o644)
+		if s.Kind == engine.KindCollection {
+			_ = os.WriteFile(filepath.Join(root, "data-sources", name+"_list.md.tmpl"), []byte(page("data-sources", name+"_list", sub, false)), 0o644)
+		}
+	}
 }

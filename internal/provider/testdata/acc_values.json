@@ -304,5 +304,49 @@
   },
   "barracudawaf_trusted_server_certificate": {
     "_skip": "needs real certificate content; covered by TestAccCertificateUpload"
+  },
+  "barracudawaf_geoip_allowed_networks": {
+    "allow_ip": "192.0.2.0",
+    "allow_netmask": "255.255.255.0"
+  },
+  "barracudawaf_geoip_blocked_networks": {
+    "block_ip": "192.0.2.0",
+    "block_netmask": "255.255.255.0"
+  },
+  "barracudawaf_trap_receiver": {
+    "ip_address": "192.0.2.50",
+    "community_string": "tfacc",
+    "port": 162
+  },
+  "barracudawaf_kerberos_domain_server": {
+    "_skip": "the WAF refuses to delete the primary server unless its realm is deleted, so the generic create/destroy cycle cannot complete"
+  },
+  "barracudawaf_jwt_public_keys": {
+    "public_keys_name": "tfaccjwt",
+    "key_contents": "LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUNwRENDQVl3Q0NRQ2tCMjg0UEltRDlqQU5CZ2txaGtpRzl3MEJBUXNGQURBVU1SSXdFQVlEVlFRRERBbDAKWm1Gall5MXFkM1F3SGhjTk1qWXhNVEk0TVRjMU16STNXaGNOTXpZeE1USTFNVGMxTXpJM1dqQVVNUkl3RUFZRApWUVFEREFsMFptRmpZeTFxZDNRd2dnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUJBUURGCno0YUV3REYwU0hsTW9xdWlCb0VYVE9JWDJ5OC9wZGZFYzNlRkpyeGVhakhPcm1FeXNlQUNmcmR3NGlxMjB6RnQKSGtvTGhzVy9hQU16VjlGcW5VMjBhR0JCWTlHY3lITVhzaHlLakJZZ25zMEpsUlFkTitMWG93RU4yMDA4Sk45NQp1NXMrZC9Cc1FUc3o4WE95VkZNdUZpWFpYalUzUTRjaUpmd2FWQ3J5S3U1ek44U3ExQTRFMmsvaThFVGl1ckdXCkFlVGdTOTV2d1E1dTEvSmtSZkZNSElWOFpuWTM2ZHdFalZrMFRvMXJPL3hoeE1ZQitzR2hHUWh1ejR6STMyV1gKQmpHajkzclpBUTRHQ0dvNmVwMjk3dE1JRFNyV3JRc2QvSUhpczJwemdRdXgzR1MxRk9vMGp5Y0pKTXQ5QzMzdgppZ0tSalFENjhadk14SVZYc1Q3TkFnTUJBQUV3RFFZSktvWklodmNOQVFFTEJRQURnZ0VCQUgrWGRmZTV2MUllClFLRGNsWHAwZGhPYWpxOGhWdjlIb1lqLzM0WmRiM3RtSXByR0tyaFZKb2dNWGpaK2R0NERGVlFyYlVuU1FFK2YKLythSlBIWUxQZi91Tm1XejgraUlwTmNzaGxMY3VJK0VtN1lMNEJwM0pVVmtwWnBxYmpqWmk2K0FkVkpJYkN2dQpsdmgzRFRNL3JEWmJiZlVZakphN0VLWlcxa1liWGRwSzROelVRWDE4MHFZSmtYZXdxODY5aEpFeUo0Mzd4bXNFCmVMemw0RTVGQzU3RkdTS0xTSjJha1cvS0xRZzc3YXY1T3cxZkYwS2RNTFE5MDRlNldqOXN5cGlCNzBxcElvOEYKVy9sVjdoMmhzYmpHVldLY0g3Vm1tZGxmMzZzRmVwSjVoMU5KSUFFVXF2c3N1dEEwYmNmRkdkU0pNZmcvSGVGVQpLSnorUEs1NmVwMD0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=",
+    "_include": [
+      "key_contents"
+    ],
+    "_import_ignore": [
+      "key_contents"
+    ]
+  },
+  "barracudawaf_ldap_domain_server": {
+    "_include": [
+      "bind_password"
+    ],
+    "_skip": "the WAF refuses to delete the primary server unless its realm is deleted, so the generic create/destroy cycle cannot complete"
+  },
+  "barracudawaf_radius_server": {
+    "_include": [
+      "shared_secret"
+    ],
+    "_skip": "the WAF refuses to delete the primary server unless its realm is deleted, so the generic create/destroy cycle cannot complete"
+  },
+  "barracudawaf_rsa_server": {
+    "_include": [
+      "shared_secret"
+    ],
+    "_skip": "the WAF refuses to delete the primary server unless its realm is deleted, so the generic create/destroy cycle cannot complete"
   }
 }

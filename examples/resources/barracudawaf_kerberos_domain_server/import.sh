@@ -1,0 +1,1 @@
+terraform import barracudawaf_kerberos_domain_server.example example_realm_name/kerberos_domain_server_example

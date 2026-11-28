@@ -1,0 +1,1 @@
+terraform import barracudawaf_radius_server.example example_realm_name/radius_server_example

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"hash/fnv"
 	"math/rand"
 	"net/http"
 	"os"
@@ -188,7 +189,9 @@ func (e *accEnv) fixture(s engine.Spec) (string, error) {
 	if err != nil {
 		return fail(err)
 	}
-	name := "tfaccfx" + e.run
+	h := fnv.New32a()
+	_, _ = h.Write([]byte(s.TypeName))
+	name := fmt.Sprintf("tfaccfx%s%04x", e.run, h.Sum32()&0xffff)
 	body := map[string]any{}
 	for _, a := range e.attrsToSet(s) {
 		if a.Create {

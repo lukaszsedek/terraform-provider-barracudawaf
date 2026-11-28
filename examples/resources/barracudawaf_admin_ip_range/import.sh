@@ -1,0 +1,1 @@
+terraform import barracudawaf_admin_ip_range.example admin_ip_range_example

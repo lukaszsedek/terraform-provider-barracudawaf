@@ -3,5 +3,5 @@ resource "barracudawaf_parameter_profile" "example" {
   url_profile_name = "example_url_profile_name"
   name = "parameter_profile_example"
   parameter = "example"
-  parameter_class = "example"
+  parameter_class = "CUSTOM"
 }

@@ -121,6 +121,24 @@ func (r *Resource) Schema(_ context.Context, _ resource.SchemaRequest, resp *res
 			attrs[a.TF] = s
 		}
 	}
+	twins := false
+	for _, a := range r.spec.Attrs {
+		if a.Twin {
+			twins = true
+			attrs[a.TF+"_wo"] = schema.StringAttribute{
+				WriteOnly: true, Optional: true, Sensitive: true,
+				Description: "Write-only alternative to `" + a.TF + "` (Terraform 1.11+): the value is sent to the device on create " +
+					"but never stored in the plan or state. Set at most one of the two. Change `secrets_version` to force re-creation with a new value.",
+			}
+		}
+	}
+	if twins {
+		attrs["secrets_version"] = schema.StringAttribute{
+			Optional:      true,
+			Description:   "Arbitrary string; changing it recreates the resource. Use it to rotate values supplied through the write-only `*_wo` attributes.",
+			PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
+		}
+	}
 	resp.Schema = schema.Schema{
 		Description:         r.describe(),
 		MarkdownDescription: r.describe(),
@@ -234,6 +252,34 @@ func (r *Resource) body(ctx context.Context, g, cfg getter, d *diag.Diagnostics,
 	return body
 }
 
+func (r *Resource) hasTwins() bool {
+	for _, a := range r.spec.Attrs {
+		if a.Twin {
+			return true
+		}
+	}
+	return false
+}
+
+// applyTwins copies the values of write-only "<name>_wo" attributes from the configuration into body.
+func (r *Resource) applyTwins(ctx context.Context, cfg getter, body map[string]any, d *diag.Diagnostics) {
+	for _, a := range r.spec.Attrs {
+		if !a.Twin {
+			continue
+		}
+		var v types.String
+		d.Append(cfg.GetAttribute(ctx, path.Root(a.TF+"_wo"), &v)...)
+		if v.IsNull() || v.IsUnknown() {
+			continue
+		}
+		if _, both := body[a.API]; both {
+			d.AddAttributeError(path.Root(a.TF+"_wo"), "Conflicting values", fmt.Sprintf("Set only one of %q and %q.", a.TF, a.TF+"_wo"))
+			continue
+		}
+		body[a.API] = v.ValueString()
+	}
+}
+
 // ---- CRUD -----------------------------------------------------------------
 
 func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
@@ -243,6 +289,10 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 	}
 	if r.isCollection() {
 		body := r.body(ctx, req.Plan, req.Config, &resp.Diagnostics, func(a Attr) bool { return a.Create })
+		r.applyTwins(ctx, req.Config, body, &resp.Diagnostics)
+		if resp.Diagnostics.HasError() {
+			return
+		}
 		if _, err := r.c.Do(ctx, http.MethodPost, Path(r.spec.CollectionPath, vals), body); err != nil {
 			resp.Diagnostics.AddError("Error creating "+r.spec.TypeName, err.Error())
 			return
@@ -369,6 +419,14 @@ func (r *Resource) refresh(ctx context.Context, prior getter, st setter, vals ma
 	}
 	for _, p := range r.spec.Parents {
 		d.Append(st.SetAttribute(ctx, path.Root(p.TF), vals[p.TF])...)
+	}
+	if r.hasTwins() {
+		sv, _ := readStr(ctx, prior, "secrets_version", d)
+		if sv != "" {
+			d.Append(st.SetAttribute(ctx, path.Root("secrets_version"), sv)...)
+		} else {
+			d.Append(st.SetAttribute(ctx, path.Root("secrets_version"), types.StringNull())...)
+		}
 	}
 	for _, a := range r.spec.Attrs {
 		old := r.readPrior(ctx, prior, a, d)

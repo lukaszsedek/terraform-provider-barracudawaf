@@ -35,11 +35,14 @@ type Attr struct {
 	Sensitive   bool   `json:"sensitive,omitempty"`
 	// WriteOnly attributes are accepted on create but not reported faithfully by the device;
 	// the configured value is kept in state.
-	WriteOnly bool     `json:"write_only,omitempty"`
-	Create    bool     `json:"create,omitempty"` // accepted by POST
-	Update    bool     `json:"update,omitempty"` // accepted by PUT
-	Example   string   `json:"example,omitempty"`
-	Enum      []string `json:"enum,omitempty"` // values listed by the spec (informational; not enforced)
+	WriteOnly bool `json:"write_only,omitempty"`
+	// Twin adds a Terraform write-only attribute "<name>_wo" that supplies the same value on create
+	// without it ever being stored in plan or state (Terraform 1.11+).
+	Twin    bool     `json:"wo_twin,omitempty"`
+	Create  bool     `json:"create,omitempty"` // accepted by POST
+	Update  bool     `json:"update,omitempty"` // accepted by PUT
+	Example string   `json:"example,omitempty"`
+	Enum    []string `json:"enum,omitempty"` // values listed by the spec (informational; not enforced)
 }
 
 // Spec fully describes one Terraform resource.

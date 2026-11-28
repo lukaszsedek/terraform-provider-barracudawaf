@@ -1,0 +1,1 @@
+terraform import barracudawaf_rsa_server.example example_realm_name/rsa_server_example

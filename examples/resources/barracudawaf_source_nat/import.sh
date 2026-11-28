@@ -1,0 +1,1 @@
+terraform import barracudawaf_source_nat.example source_nat_example

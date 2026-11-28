@@ -268,3 +268,116 @@ func TestInvalidImportID(t *testing.T) {
 		},
 	})
 }
+
+func TestDataSources(t *testing.T) {
+	waf := mockwaf.New("admin", "s3cret")
+	defer waf.Close()
+	waf.Seed("/services/app1", map[string]any{"name": "app1", "ip-address": "10.0.0.10", "port": "443", "type": "HTTPS", "address-version": "IPv4"})
+	waf.Seed("/services/app1/ssl-security", map[string]any{"certificate": "cert1", "enable-sni": "Yes", "domain": []any{"a.example.com", "b.example.com"}})
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{{
+			Config: providerHCL(waf) + `
+data "barracudawaf_service" "existing" {
+  name = "app1"
+}
+
+data "barracudawaf_service_ssl_security" "tls" {
+  service_name = data.barracudawaf_service.existing.name
+}
+
+data "barracudawaf_service" "missing" {
+  count = 0
+  name  = "nope"
+}
+`,
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr("data.barracudawaf_service.existing", "id", "app1"),
+				resource.TestCheckResourceAttr("data.barracudawaf_service.existing", "port", "443"),
+				resource.TestCheckResourceAttr("data.barracudawaf_service.existing", "type", "HTTPS"),
+				resource.TestCheckResourceAttr("data.barracudawaf_service_ssl_security.tls", "certificate", "cert1"),
+				resource.TestCheckResourceAttr("data.barracudawaf_service_ssl_security.tls", "domain.#", "2"),
+			),
+		}, {
+			Config: providerHCL(waf) + `
+data "barracudawaf_service" "missing" {
+  name = "nope"
+}
+`,
+			ExpectError: regexp.MustCompile(`(?s)Error reading barracudawaf_service.*HTTP 404`),
+		}},
+	})
+}
+
+func TestWriteOnlySecretsAreSentButNeverStored(t *testing.T) {
+	waf := mockwaf.New("admin", "s3cret")
+	defer waf.Close()
+	cfg := func(extra string) string {
+		return providerHCL(waf) + fmt.Sprintf(`
+resource "barracudawaf_signed_certificate" "c" {
+  name                     = "site"
+  certificate_type         = "PKCS12 Token"
+  key_type                 = "RSA"
+  assign_associated_key    = "No"
+  allow_private_key_export = "No"
+  signed_certificate_wo    = "UEZYLWJ5dGVz"
+  certificate_password_wo  = "pfx-secret"
+  %s
+}
+`, extra)
+	}
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{
+			{
+				Config: cfg(""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckNoResourceAttr("barracudawaf_signed_certificate.c", "certificate_password_wo"),
+					resource.TestCheckNoResourceAttr("barracudawaf_signed_certificate.c", "signed_certificate_wo"),
+					func(*terraform.State) error {
+						o, ok := waf.Object("/certificates/signed-certificate/site")
+						if !ok {
+							return fmt.Errorf("certificate was not created")
+						}
+						if o["certificate-password"] != "pfx-secret" || o["signed-certificate"] != "UEZYLWJ5dGVz" {
+							return fmt.Errorf("device did not receive the write-only values: %v", o)
+						}
+						return nil
+					},
+				),
+			},
+			{Config: cfg(`secrets_version = "2"`), Check: resource.TestCheckResourceAttr("barracudawaf_signed_certificate.c", "secrets_version", "2")},
+			{
+				Config:      cfg(`signed_certificate = "x"`),
+				ExpectError: regexp.MustCompile(`Set only one of`),
+			},
+		},
+	})
+}
+
+func TestListDataSource(t *testing.T) {
+	waf := mockwaf.New("admin", "s3cret")
+	defer waf.Close()
+	waf.Seed("/services/b", map[string]any{"name": "b"})
+	waf.Seed("/services/a", map[string]any{"name": "a"})
+	waf.Seed("/services/a/servers/s1", map[string]any{"name": "s1"})
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{{
+			Config: providerHCL(waf) + `
+data "barracudawaf_service_list" "all" {}
+
+data "barracudawaf_server_list" "of_a" {
+  service_name = "a"
+}
+`,
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr("data.barracudawaf_service_list.all", "names.#", "2"),
+				resource.TestCheckResourceAttr("data.barracudawaf_service_list.all", "names.0", "a"),
+				resource.TestCheckResourceAttr("data.barracudawaf_service_list.all", "names.1", "b"),
+				resource.TestCheckResourceAttr("data.barracudawaf_server_list.of_a", "names.#", "1"),
+				resource.TestCheckResourceAttr("data.barracudawaf_server_list.of_a", "names.0", "s1"),
+			),
+		}},
+	})
+}
