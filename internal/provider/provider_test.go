@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 
 	"github.com/lukaszsedek/terraform-provider-barracudawaf/internal/mockwaf"
 	"github.com/lukaszsedek/terraform-provider-barracudawaf/internal/provider"
@@ -327,6 +328,7 @@ resource "barracudawaf_signed_certificate" "c" {
 `, extra)
 	}
 	resource.UnitTest(t, resource.TestCase{
+		TerraformVersionChecks:   []tfversion.TerraformVersionCheck{tfversion.SkipBelow(tfversion.Version1_11_0)}, // write-only arguments
 		ProtoV6ProviderFactories: factories,
 		Steps: []resource.TestStep{
 			{
