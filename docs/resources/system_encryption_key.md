@@ -21,7 +21,7 @@ resource "barracudawaf_system_encryption_key" "example" {
 
 ### Optional
 
-- `cookie_encryption_key` (String) Cookie Encryption Key.
+- `cookie_encryption_key` (String, Sensitive) Cookie Encryption Key.
 - `key_expiry` (String) Cookie Encryption Key Expiry.
 - `key_expiry_timezone` (String) Key Expiry Time Zone. Allowed values: `Local`, `GMT`.
 

@@ -61,6 +61,12 @@ type overrides struct {
 	WriteOnlyTwins []string `json:"wo_twins"`
 	// UpdateVia maps "<TF type>.<api attr>" to a sub-path that receives the PUT for that attribute.
 	UpdateVia map[string]string `json:"update_via"`
+	// ExtraAttrs adds attributes the swagger files omit (keyed by TF type), for example the
+	// "cloud-ip-select" field that only appears in the Multi-IP spec.
+	ExtraAttrs map[string][]engine.Attr `json:"extra_attrs"`
+	// ExtraResources adds whole resources the swagger files cannot express cleanly (for example a
+	// setting that lives on the shared /system endpoint).
+	ExtraResources []engine.Spec `json:"extra_resources"`
 	// RenamePrefix maps a snake_case spec-file prefix to a friendlier resource prefix.
 	RenamePrefix map[string]string `json:"rename_prefix"`
 }
@@ -134,8 +140,18 @@ func main() {
 			continue
 		}
 		seen[sig] = tf
+		for _, x := range ov.ExtraAttrs[got.TypeName] {
+			dup := false
+			for _, a := range got.Attrs {
+				dup = dup || a.API == x.API
+			}
+			if !dup {
+				got.Attrs = append(got.Attrs, x)
+			}
+		}
 		specs = append(specs, *got)
 	}
+	specs = append(specs, ov.ExtraResources...)
 	sort.Slice(specs, func(i, j int) bool { return specs[i].TypeName < specs[j].TypeName })
 
 	b, _ := json.MarshalIndent(specs, "", " ")

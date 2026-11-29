@@ -18,6 +18,7 @@ import (
 // skipWrites lists resources that are never written on a shared lab device because a
 // wrong value can cut off management access or alter networking/clustering.
 var skipWrites = map[string]string{
+	"barracudawaf_system_multi_ip":   "device-wide Multi-IP switch; covered by TestAccLANService",
 	"barracudawaf_network_acl":       "network firewall rules can block management access",
 	"barracudawaf_network_vlan":      "network reconfiguration",
 	"barracudawaf_bond":              "network reconfiguration",

@@ -437,3 +437,42 @@ resource "barracudawaf_service_ssl_security" "s" {
 		}},
 	})
 }
+
+// Multi-IP is a singleton on /system and a service on another IP sends cloud-ip-select.
+func TestMultiIPAndServiceOnOtherIP(t *testing.T) {
+	waf := mockwaf.New("admin", "s3cret")
+	defer waf.Close()
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{{
+			Config: providerHCL(waf) + `
+resource "barracudawaf_system_multi_ip" "this" {
+  enable_multi_ip = "Yes"
+}
+
+resource "barracudawaf_service" "lan" {
+  name            = "lan"
+  ip_address      = "172.16.1.4"
+  port            = 80
+  type            = "HTTP"
+  address_version = "IPv4"
+  cloud_ip_select = "Enter IP Address"
+  depends_on      = [barracudawaf_system_multi_ip.this]
+}
+`,
+			Check: resource.ComposeTestCheckFunc(
+				resource.TestCheckResourceAttr("barracudawaf_system_multi_ip.this", "enable_multi_ip", "Yes"),
+				resource.TestCheckResourceAttr("barracudawaf_service.lan", "cloud_ip_select", "Enter IP Address"),
+				func(*terraform.State) error {
+					if o, ok := waf.Object("/system"); !ok || o["enable-multi-ip"] != "Yes" {
+						return fmt.Errorf("multi-ip not sent to /system: %v", o)
+					}
+					if o, ok := waf.Object("/services/lan"); !ok || o["cloud-ip-select"] != "Enter IP Address" {
+						return fmt.Errorf("cloud-ip-select not sent: %v", o)
+					}
+					return nil
+				},
+			),
+		}},
+	})
+}

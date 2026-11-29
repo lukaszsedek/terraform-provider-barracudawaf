@@ -34,6 +34,7 @@ output "service_port" {
 - `address_version` (String) Version. Allowed values: `IPv4`, `IPv6`.
 - `app_id` (String) Service App Id.
 - `certificate` (String) Certificate.
+- `cloud_ip_select` (String) How the service IP is chosen when Multi-IP is enabled (`barracudawaf_system_multi_ip`). A service on any IP other than the WAF's system IP, for example one on the second (LAN) interface, needs `Enter IP Address` together with `ip_address`. Allowed values: `System IP Address`, `Enter IP Address`, `Allocate New IP`. The WAF does not report this value back, so the configured one is kept.
 - `comments` (String) Comments.
 - `dps_enabled` (String) Enable Active DDoS Prevention. Allowed values: `Yes`, `No`.
 - `ecdsa_certificate` (String) ECDSA Certificate.

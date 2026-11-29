@@ -5,12 +5,13 @@
 #   sweep         -> removes leftover "tfacc*" top-level objects
 #   quit          -> exits (the password disappears with the process)
 # Anything else is rejected. Output: .runner/out.log, state: .runner/status.
-# Usage: scripts/runner.sh <waf-host> <waf-own-ip> [port] [username]
+# Usage: scripts/runner.sh <waf-host> <waf-own-ip> [port] [username] [lan-ip]
 set -uo pipefail
 host=${1:?usage: $0 <waf-host> <waf-ip> [port] [username]}
 ip=${2:?usage: $0 <waf-host> <waf-ip> [port] [username]}
 port=${3:-8443}
 user=${4:-admin}
+lan=${5:-}
 dir="$(cd "$(dirname "$0")/.." && pwd)/.runner"
 mkdir -p "$dir"; rm -f "$dir/request"
 read -r -s -p "WAF password for $user@$host (asked once): " pw; echo
@@ -18,7 +19,7 @@ code=$(curl -sk -m 15 -o /dev/null -w '%{http_code}' -X POST "https://$host:$por
   -H 'Content-Type: application/json' -d "$(printf '{"username":"%s","password":"%s"}' "$user" "$pw")" || true)
 [ "$code" = 200 ] || { echo "login failed (HTTP $code)"; echo "login-failed $code" > "$dir/status"; exit 1; }
 export BARRACUDAWAF_HOST=$host BARRACUDAWAF_PORT=$port BARRACUDAWAF_USERNAME=$user \
-       BARRACUDAWAF_PASSWORD=$pw BARRACUDAWAF_INSECURE=true BARRACUDAWAF_ACC_IP=$ip TF_ACC=1
+       BARRACUDAWAF_PASSWORD=$pw BARRACUDAWAF_INSECURE=true BARRACUDAWAF_ACC_IP=$ip BARRACUDAWAF_ACC_LAN_IP=$lan TF_ACC=1
 unset pw
 echo "ready" > "$dir/status"; echo "Runner ready. Leave this tab open; quit with Ctrl-C."
 while true; do

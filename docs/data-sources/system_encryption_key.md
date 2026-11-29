@@ -14,7 +14,7 @@ Reads the Barracuda WAF system encryption key settings (`/system/encryption-key`
 
 ### Read-Only
 
-- `cookie_encryption_key` (String) Cookie Encryption Key.
+- `cookie_encryption_key` (String, Sensitive) Cookie Encryption Key.
 - `id` (String) Identifier: the path parameters joined by '/'.
 - `key_expiry` (String) Cookie Encryption Key Expiry.
 - `key_expiry_timezone` (String) Key Expiry Time Zone. Allowed values: `Local`, `GMT`.

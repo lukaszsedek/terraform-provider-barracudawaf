@@ -30,7 +30,7 @@ resource "barracudawaf_syslog_server" "example" {
 - `brs_shared_secret` (String, Sensitive) Shared Secret.
 - `brs_system_serial` (Number) BRS System Serial Number.
 - `client_certificate` (String) Client Certificate. Allowed values: `Yes`, `No`.
-- `cloud_syslog_token` (String) Token.
+- `cloud_syslog_token` (String, Sensitive) Token.
 - `comments` (String) Comment.
 - `connection_type` (String) Connection Type. Allowed values: `UDP`, `TCP`, `SSL`.
 - `event_hub_name` (String) Event Hub Name.
@@ -39,11 +39,11 @@ resource "barracudawaf_syslog_server" "example" {
 - `log_group` (String) Log Group Name.
 - `oms_custom_log` (String) Send Barracuda Custom Logs to OMS. Allowed values: `All`, `Web Firewall Logs`.
 - `oms_govcloud` (String) Select <b>On</b> for Azure GovCloud Workspace. Allowed values: `On`, `Off`.
-- `oms_key` (String) OMS Primary Key.
+- `oms_key` (String, Sensitive) OMS Primary Key.
 - `oms_workspace` (String) OMS Workspace ID.
 - `password` (String, Sensitive) Password.
 - `policy_name` (String) Policy Name.
-- `policy_sas_key` (String) Policy SAS key.
+- `policy_sas_key` (String, Sensitive) Policy SAS key.
 - `port` (Number) Port.
 - `server_type` (String) Server Type. Allowed values: `Syslog NG`, `Cloud Syslog Service`, `AMQP`, `AMQPS`, `Azure Event Hub`, `Barracuda Reporting Service`, `Microsoft Azure OMS`.
 - `service_bus_name` (String) Service Bus Name.

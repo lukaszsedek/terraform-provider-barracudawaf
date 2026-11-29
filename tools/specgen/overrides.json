@@ -120,7 +120,12 @@
     "*.shared-secret",
     "*.certificate-key",
     "*.certificate-password",
-    "*.encrypt-password"
+    "*.encrypt-password",
+    "*.storage-account-key",
+    "*.cloud-syslog-token",
+    "*.oms-key",
+    "*.policy-sas-key",
+    "*.cookie-encryption-key"
   ],
   "rename_prefix": {
     "rule_group": "content_rule",
@@ -166,5 +171,47 @@
   "update_via": {
     "barracudawaf_service.certificate": "/ssl-security",
     "barracudawaf_service.ecdsa-certificate": "/ssl-security"
-  }
+  },
+  "extra_attrs": {
+    "barracudawaf_service": [
+      {
+        "api": "cloud-ip-select",
+        "tf": "cloud_ip_select",
+        "kind": "string",
+        "description": "How the service IP is chosen when Multi-IP is enabled (`barracudawaf_system_multi_ip`). A service on any IP other than the WAF's system IP, for example one on the second (LAN) interface, needs `Enter IP Address` together with `ip_address`. Allowed values: `System IP Address`, `Enter IP Address`, `Allocate New IP`. The WAF does not report this value back, so the configured one is kept.",
+        "write_only": true,
+        "create": true,
+        "example": "Enter IP Address",
+        "enum": [
+          "System IP Address",
+          "Enter IP Address",
+          "Allocate New IP"
+        ]
+      }
+    ]
+  },
+  "extra_resources": [
+    {
+      "type_name": "barracudawaf_system_multi_ip",
+      "kind": "singleton",
+      "collection_path": "/system",
+      "item_path": "/system",
+      "attrs": [
+        {
+          "api": "enable-multi-ip",
+          "tf": "enable_multi_ip",
+          "kind": "string",
+          "description": "Allow services on IP addresses other than the system IP, such as an address on the second (LAN) interface. Allowed values: `Yes`, `No`. Enabling it is a device-wide change; check the WAF documentation before turning it off again.",
+          "required": true,
+          "update": true,
+          "create": true,
+          "example": "Yes",
+          "enum": [
+            "Yes",
+            "No"
+          ]
+        }
+      ]
+    }
+  ]
 }

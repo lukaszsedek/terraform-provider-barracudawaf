@@ -27,7 +27,7 @@ Reads the Barracuda WAF system azure configuration settings (`/system/azure-conf
 - `resource_group` (String) Resource Group.
 - `secret_key` (String, Sensitive) Secret Key.
 - `storage_account` (String) The name of the Azure Storage Account that contains the configuration backup file.
-- `storage_account_key` (String) Azure Storage Access Key.
+- `storage_account_key` (String, Sensitive) Azure Storage Access Key.
 - `storage_blob_name` (String) The full path to the Azure Storage Blob containing the backup file.
 - `subscription_id` (String) Subscription ID.
 - `tenant_id` (String) Tenant ID.

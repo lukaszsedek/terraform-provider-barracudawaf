@@ -272,3 +272,44 @@ resource "barracudawaf_service" "site" {
 		},
 	})
 }
+
+// TestAccLANService turns Multi-IP on and creates a service on the IP of the second (LAN) NIC.
+// Needs BARRACUDAWAF_ACC_LAN_IP (an address configured on the WAF's LAN interface). Multi-IP stays
+// enabled afterwards: destroying a settings group only removes it from state.
+func TestAccLANService(t *testing.T) {
+	lan := os.Getenv("BARRACUDAWAF_ACC_LAN_IP")
+	if lan == "" {
+		t.Skip("BARRACUDAWAF_ACC_LAN_IP not set")
+	}
+	svc := fmt.Sprintf("tfaccl%d", rand.Intn(1_000_000)) //nolint:gosec // test naming only
+	cfg := fmt.Sprintf(`
+provider "barracudawaf" {}
+
+resource "barracudawaf_system_multi_ip" "this" {
+  enable_multi_ip = "Yes"
+}
+
+resource "barracudawaf_service" "lan" {
+  name            = %[1]q
+  ip_address      = %[2]q
+  port            = 8082
+  type            = "HTTP"
+  address_version = "IPv4"
+  cloud_ip_select = "Enter IP Address"
+
+  depends_on = [barracudawaf_system_multi_ip.this]
+}
+`, svc, lan)
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { accPreCheck(t) },
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{
+			{Config: cfg, Check: resource.ComposeTestCheckFunc(
+				resource.TestCheckResourceAttr("barracudawaf_system_multi_ip.this", "enable_multi_ip", "Yes"),
+				resource.TestCheckResourceAttr("barracudawaf_service.lan", "ip_address", lan),
+			)},
+			{ResourceName: "barracudawaf_service.lan", ImportState: true, ImportStateId: svc, ImportStateVerify: true,
+				ImportStateVerifyIgnore: []string{"dps_enabled", "cloud_ip_select"}},
+		},
+	})
+}

@@ -8970,6 +8970,20 @@
     "kind": "string",
     "description": "Vsite.",
     "create": true
+   },
+   {
+    "api": "cloud-ip-select",
+    "tf": "cloud_ip_select",
+    "kind": "string",
+    "description": "How the service IP is chosen when Multi-IP is enabled (`barracudawaf_system_multi_ip`). A service on any IP other than the WAF's system IP, for example one on the second (LAN) interface, needs `Enter IP Address` together with `ip_address`. Allowed values: `System IP Address`, `Enter IP Address`, `Allocate New IP`. The WAF does not report this value back, so the configured one is kept.",
+    "write_only": true,
+    "create": true,
+    "example": "Enter IP Address",
+    "enum": [
+     "System IP Address",
+     "Enter IP Address",
+     "Allocate New IP"
+    ]
    }
   ]
  },
@@ -12210,6 +12224,7 @@
     "tf": "cloud_syslog_token",
     "kind": "string",
     "description": "Token.",
+    "sensitive": true,
     "create": true,
     "update": true
    },
@@ -12306,6 +12321,7 @@
     "tf": "oms_key",
     "kind": "string",
     "description": "OMS Primary Key.",
+    "sensitive": true,
     "create": true,
     "update": true
    },
@@ -12339,6 +12355,7 @@
     "tf": "policy_sas_key",
     "kind": "string",
     "description": "Policy SAS key.",
+    "sensitive": true,
     "create": true,
     "update": true
    },
@@ -12911,6 +12928,7 @@
     "tf": "storage_account_key",
     "kind": "string",
     "description": "Azure Storage Access Key.",
+    "sensitive": true,
     "update": true
    },
    {
@@ -13216,6 +13234,7 @@
     "tf": "cookie_encryption_key",
     "kind": "string",
     "description": "Cookie Encryption Key.",
+    "sensitive": true,
     "update": true
    },
    {
@@ -23635,6 +23654,28 @@
     "kind": "int",
     "description": "Management VLAN ID(Optional):.",
     "update": true
+   }
+  ]
+ },
+ {
+  "type_name": "barracudawaf_system_multi_ip",
+  "kind": "singleton",
+  "collection_path": "/system",
+  "item_path": "/system",
+  "attrs": [
+   {
+    "api": "enable-multi-ip",
+    "tf": "enable_multi_ip",
+    "kind": "string",
+    "description": "Allow services on IP addresses other than the system IP, such as an address on the second (LAN) interface. Allowed values: `Yes`, `No`. Enabling it is a device-wide change; check the WAF documentation before turning it off again.",
+    "required": true,
+    "create": true,
+    "update": true,
+    "example": "Yes",
+    "enum": [
+     "Yes",
+     "No"
+    ]
    }
   ]
  },
