@@ -383,3 +383,33 @@ data "barracudawaf_server_list" "of_a" {
 		}},
 	})
 }
+
+// A replacement creates a new object whose server-assigned values differ from the old one's.
+// The plan must not carry the old values over (regression: self-signed certificate SANs).
+func TestReplacementDoesNotReuseServerAssignedValues(t *testing.T) {
+	waf := mockwaf.New("admin", "s3cret")
+	defer waf.Close()
+	n := 0
+	waf.OnCreate = func(obj map[string]any) {
+		n++
+		obj["comments"] = fmt.Sprintf("assigned-%d", n)
+	}
+	cfg := func(name string) string {
+		return providerHCL(waf) + fmt.Sprintf(`
+resource "barracudawaf_service" "web" {
+  name            = %q
+  ip_address      = "10.0.0.10"
+  port            = 80
+  type            = "HTTP"
+  address_version = "IPv4"
+}
+`, name)
+	}
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{
+			{Config: cfg("a"), Check: resource.TestCheckResourceAttr("barracudawaf_service.web", "comments", "assigned-1")},
+			{Config: cfg("b"), Check: resource.TestCheckResourceAttr("barracudawaf_service.web", "comments", "assigned-2")},
+		},
+	})
+}

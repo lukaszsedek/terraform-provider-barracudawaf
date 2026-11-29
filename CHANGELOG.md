@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1
+- Fix: replacing a resource (or re-creating a tainted one) no longer reuses old server-assigned values for attributes that force replacement. This caused "inconsistent result after apply ... san_certificate: new element 1 has appeared" on `barracudawaf_self_signed_certificate`, because the WAF adds the common name to the SAN list itself.
+
 ## 0.2.0
 - Data sources for every resource (187) and `<name>_list` data sources for every object type (names, sorted).
 - 15 IP/key-addressed resources (geoip networks, trap receiver, local host, JWT public keys, static/interface routes, NAT, domain servers, ...).

@@ -28,6 +28,8 @@ type Server struct {
 	Requests []string
 	// FailNext makes the next n authenticated requests return the given status.
 	failStatus, failCount int
+	// OnCreate, when set, may add server-assigned values to a newly created object.
+	OnCreate func(obj map[string]any)
 }
 
 // New starts a fake WAF speaking plain HTTP.
@@ -154,6 +156,9 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		if _, dup := s.objects[item]; dup {
 			writeJSON(w, 400, map[string]any{"error": "Duplicate value not allowed"})
 			return
+		}
+		if s.OnCreate != nil {
+			s.OnCreate(body)
 		}
 		s.objects[item] = body
 		writeJSON(w, 201, map[string]any{"id": name, "token": "t", "msg": "Successfully created."})

@@ -88,11 +88,10 @@ func (r *Resource) Schema(_ context.Context, _ resource.SchemaRequest, resp *res
 				s.Optional, s.Computed = true, true
 			}
 			s.PlanModifiers = []planmodifier.Int64{}
-			if !s.Required {
-				s.PlanModifiers = append(s.PlanModifiers, int64planmodifier.UseStateForUnknown())
-			}
 			if r.replaces(a) {
-				s.PlanModifiers = append(s.PlanModifiers, int64planmodifier.RequiresReplace())
+				s.PlanModifiers = append(s.PlanModifiers, int64planmodifier.RequiresReplaceIfConfigured())
+			} else if !s.Required {
+				s.PlanModifiers = append(s.PlanModifiers, int64planmodifier.UseStateForUnknown())
 			}
 			attrs[a.TF] = s
 		case KindList:
@@ -101,10 +100,12 @@ func (r *Resource) Schema(_ context.Context, _ resource.SchemaRequest, resp *res
 				s.Required = true
 			} else {
 				s.Optional, s.Computed = true, true
-				s.PlanModifiers = append(s.PlanModifiers, listplanmodifier.UseStateForUnknown())
+				if !r.replaces(a) {
+					s.PlanModifiers = append(s.PlanModifiers, listplanmodifier.UseStateForUnknown())
+				}
 			}
 			if r.replaces(a) {
-				s.PlanModifiers = append(s.PlanModifiers, listplanmodifier.RequiresReplace())
+				s.PlanModifiers = append(s.PlanModifiers, listplanmodifier.RequiresReplaceIfConfigured())
 			}
 			attrs[a.TF] = s
 		default:
@@ -113,10 +114,12 @@ func (r *Resource) Schema(_ context.Context, _ resource.SchemaRequest, resp *res
 				s.Required = true
 			} else {
 				s.Optional, s.Computed = true, true
-				s.PlanModifiers = append(s.PlanModifiers, stringplanmodifier.UseStateForUnknown())
+				if !r.replaces(a) {
+					s.PlanModifiers = append(s.PlanModifiers, stringplanmodifier.UseStateForUnknown())
+				}
 			}
 			if r.replaces(a) {
-				s.PlanModifiers = append(s.PlanModifiers, stringplanmodifier.RequiresReplace())
+				s.PlanModifiers = append(s.PlanModifiers, stringplanmodifier.RequiresReplaceIfConfigured())
 			}
 			attrs[a.TF] = s
 		}
