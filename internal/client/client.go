@@ -90,7 +90,7 @@ func New(cfg Config) (*Client, error) {
 		cfg.APIVersion = "v3.2"
 	}
 	if cfg.Timeout == 0 {
-		cfg.Timeout = 60 * time.Second
+		cfg.Timeout = 180 * time.Second
 	}
 	if cfg.RetryWait == 0 {
 		cfg.RetryWait = 500 * time.Millisecond

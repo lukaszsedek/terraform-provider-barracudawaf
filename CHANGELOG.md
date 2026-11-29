@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New provider argument `timeout` (seconds, env `BARRACUDAWAF_TIMEOUT`) and a longer default (180 s, was 60 s). Network changes such as setting the LAN IP can take over a minute to be applied; the WAF applied the change but the provider had already given up.
 - Fix: when the WAF drops a setting from a PUT (seen with `enable_hsts` right after the SSL/TLS preset changed), the provider now sends the values the WAF did not keep once more before reading the object back, instead of failing with "inconsistent result after apply".
 
 ## 0.2.1

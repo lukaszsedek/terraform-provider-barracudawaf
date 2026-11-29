@@ -88,4 +88,5 @@ Values the WAF accepts but never returns (passwords, shared secrets, private key
 - `password` (String, Sensitive) Password of the user. Env: `BARRACUDAWAF_PASSWORD`.
 - `port` (Number) REST API port. Defaults to 8443 (https) or 8000 (http). Env: `BARRACUDAWAF_PORT`.
 - `scheme` (String) `https` (default) or `http`. Env: `BARRACUDAWAF_SCHEME`.
+- `timeout` (Number) Seconds to wait for each API response. Defaults to 180: changes to network settings (for example the LAN IP) can take longer than a minute to be applied. Env: `BARRACUDAWAF_TIMEOUT`.
 - `username` (String) Administrator or role-based admin user. Env: `BARRACUDAWAF_USERNAME`.

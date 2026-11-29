@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
@@ -36,6 +37,7 @@ type model struct {
 	Insecure   types.Bool   `tfsdk:"insecure"`
 	CACert     types.String `tfsdk:"ca_cert"`
 	APIVersion types.String `tfsdk:"api_version"`
+	Timeout    types.Int64  `tfsdk:"timeout"`
 }
 
 func (p *wafProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
@@ -55,6 +57,7 @@ func (p *wafProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *
 			"password":    schema.StringAttribute{Optional: true, Sensitive: true, Description: "Password of the user. Env: `BARRACUDAWAF_PASSWORD`."},
 			"insecure":    schema.BoolAttribute{Optional: true, Description: "Skip TLS certificate verification (needed for the default self-signed management certificate). Prefer `ca_cert`. Env: `BARRACUDAWAF_INSECURE`."},
 			"ca_cert":     schema.StringAttribute{Optional: true, Description: "PEM CA certificate(s) trusted in addition to the system roots. Env: `BARRACUDAWAF_CA_CERT`."},
+			"timeout":     schema.Int64Attribute{Optional: true, Description: "Seconds to wait for each API response. Defaults to 180: changes to network settings (for example the LAN IP) can take longer than a minute to be applied. Env: `BARRACUDAWAF_TIMEOUT`."},
 			"api_version": schema.StringAttribute{Optional: true, Description: "REST API version path segment. Defaults to `v3.2`. Env: `BARRACUDAWAF_API_VERSION`."},
 		},
 	}
@@ -102,6 +105,17 @@ func (p *wafProvider) Configure(ctx context.Context, req provider.ConfigureReque
 			return
 		}
 		cfg.Insecure = b
+	}
+	switch {
+	case !m.Timeout.IsNull() && !m.Timeout.IsUnknown():
+		cfg.Timeout = time.Duration(m.Timeout.ValueInt64()) * time.Second
+	case os.Getenv("BARRACUDAWAF_TIMEOUT") != "":
+		n, err := strconv.Atoi(os.Getenv("BARRACUDAWAF_TIMEOUT"))
+		if err != nil || n <= 0 {
+			resp.Diagnostics.AddError("Invalid BARRACUDAWAF_TIMEOUT", "expected a positive number of seconds")
+			return
+		}
+		cfg.Timeout = time.Duration(n) * time.Second
 	}
 	c, err := client.New(cfg)
 	if err != nil {
