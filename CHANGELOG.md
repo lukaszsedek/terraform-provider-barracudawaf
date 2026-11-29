@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Fix: when the WAF drops a setting from a PUT (seen with `enable_hsts` right after the SSL/TLS preset changed), the provider now sends the values the WAF did not keep once more before reading the object back, instead of failing with "inconsistent result after apply".
+
 ## 0.2.1
 - Fix: replacing a resource (or re-creating a tainted one) no longer reuses old server-assigned values for attributes that force replacement. This caused "inconsistent result after apply ... san_certificate: new element 1 has appeared" on `barracudawaf_self_signed_certificate`, because the WAF adds the common name to the SAN list itself.
 

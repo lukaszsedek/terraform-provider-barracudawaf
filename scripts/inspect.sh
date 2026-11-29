@@ -12,5 +12,6 @@ tok=$(curl -sk -m 15 -X POST "https://$host:$port/restapi/v3.2/login" -H 'Conten
 unset pw
 for p in "services/$svc" "services/$svc/ssl-security" "certificates"; do
   echo "=== GET /$p"
-  curl -sk -m 15 -u "$tok:" "https://$host:$port/restapi/v3.2/$p" | python3 -m json.tool | grep -iE '"(name|certificate|ecdsa-certificate|status|type|data|id)"|certificate' | head -40
+  out=$(curl -sk -m 15 -u "$tok:" "https://$host:$port/restapi/v3.2/$p" | python3 -m json.tool)
+  case "$p" in */ssl-security) echo "$out" | grep -v -iE 'cipher|password|key' | head -60 ;; *) echo "$out" | grep -iE '"(name|certificate|ecdsa-certificate|status|type|data|id)"|certificate' | head -40 ;; esac
 done

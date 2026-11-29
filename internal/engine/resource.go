@@ -285,6 +285,37 @@ func (r *Resource) applyTwins(ctx context.Context, cfg getter, body map[string]a
 
 // ---- CRUD -----------------------------------------------------------------
 
+// resend repairs a WAF quirk: some settings are reset by another field of the same request
+// (for example enable-hsts after the SSL/TLS preset changes) and only stick when sent again.
+// It reads the object back and sends once more the plain values the WAF did not keep. Anything
+// still different afterwards is reported by the normal read-back check.
+func (r *Resource) resend(ctx context.Context, vals map[string]string, sent map[string]any, d *diag.Diagnostics) {
+	raw, err := r.c.Do(ctx, http.MethodGet, Path(r.spec.ItemPath, vals), nil)
+	if err != nil {
+		return // refresh reports read errors
+	}
+	api := Flatten(raw)
+	if !r.isCollection() {
+		api = FlattenSingleton(raw)
+	}
+	again := map[string]any{}
+	for _, a := range r.spec.Attrs {
+		want, ok := sent[a.API].(string)
+		if !ok || a.Kind == KindList || a.WriteOnly || a.Sensitive || a.UpdateVia != "" {
+			continue
+		}
+		if got, ok := asString(api[a.API]); ok && !equalNorm(want, got) {
+			again[a.API] = want
+		}
+	}
+	if len(again) == 0 {
+		return
+	}
+	if _, err := r.c.Do(ctx, http.MethodPut, Path(r.spec.ItemPath, vals), again); err != nil {
+		d.AddError("Error re-applying "+r.spec.TypeName, err.Error())
+	}
+}
+
 func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
 	vals, parts := r.ids(ctx, req.Plan, &resp.Diagnostics)
 	if resp.Diagnostics.HasError() {
@@ -313,6 +344,7 @@ func (r *Resource) Create(ctx context.Context, req resource.CreateRequest, resp 
 			resp.Diagnostics.AddError("Error updating "+r.spec.TypeName, err.Error())
 			return
 		}
+		r.resend(ctx, vals, body, &resp.Diagnostics)
 	}
 	if resp.Diagnostics.HasError() {
 		return
@@ -346,6 +378,10 @@ func (r *Resource) Update(ctx context.Context, req resource.UpdateRequest, resp 
 	if len(body) > 0 || len(via) == 0 {
 		if _, err := r.c.Do(ctx, http.MethodPut, Path(r.spec.ItemPath, vals), body); err != nil {
 			resp.Diagnostics.AddError("Error updating "+r.spec.TypeName, err.Error())
+			return
+		}
+		r.resend(ctx, vals, body, &resp.Diagnostics)
+		if resp.Diagnostics.HasError() {
 			return
 		}
 	}

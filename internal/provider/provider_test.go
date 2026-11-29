@@ -413,3 +413,27 @@ resource "barracudawaf_service" "web" {
 		},
 	})
 }
+
+// The WAF can drop a field on the first PUT (enable-hsts after a preset change); it sticks when sent again.
+func TestSettingDroppedByWAFIsResent(t *testing.T) {
+	waf := mockwaf.New("admin", "s3cret")
+	defer waf.Close()
+	waf.OnPut = func(_ string, count int, body map[string]any) {
+		if count == 1 {
+			body["enable-hsts"] = "No"
+		}
+	}
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: factories,
+		Steps: []resource.TestStep{{
+			Config: providerHCL(waf) + `
+resource "barracudawaf_service_ssl_security" "s" {
+  service_name = "web"
+  enable_hsts  = "Yes"
+  hsts_max_age = 31536000
+}
+`,
+			Check: resource.TestCheckResourceAttr("barracudawaf_service_ssl_security.s", "enable_hsts", "Yes"),
+		}},
+	})
+}

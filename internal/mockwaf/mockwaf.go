@@ -30,6 +30,9 @@ type Server struct {
 	failStatus, failCount int
 	// OnCreate, when set, may add server-assigned values to a newly created object.
 	OnCreate func(obj map[string]any)
+	// OnPut, when set, may drop or alter fields of an incoming PUT body (count is the PUT number for that path).
+	OnPut func(path string, count int, body map[string]any)
+	puts  map[string]int
 }
 
 // New starts a fake WAF speaking plain HTTP.
@@ -163,6 +166,13 @@ func (s *Server) handle(w http.ResponseWriter, r *http.Request) {
 		s.objects[item] = body
 		writeJSON(w, 201, map[string]any{"id": name, "token": "t", "msg": "Successfully created."})
 	case http.MethodPut:
+		if s.OnPut != nil {
+			if s.puts == nil {
+				s.puts = map[string]int{}
+			}
+			s.puts[p]++
+			s.OnPut(p, s.puts[p], body)
+		}
 		cur, exists := s.objects[p]
 		if !exists {
 			cur = map[string]any{} // singleton settings always exist on a real device
