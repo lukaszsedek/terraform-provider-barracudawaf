@@ -1,67 +1,61 @@
 ---
-page_title: "Services on a second network interface (Azure)"
+page_title: "Extra service IPs and the LAN NIC (Azure)"
 subcategory: "Guides"
 description: |-
-  Give the WAF's second NIC an IP address and put a service on it.
+  Add service IP addresses with Multi-IP, and what the second (LAN) NIC is for.
 ---
 
-# Services on a second network interface (Azure)
+# Extra service IPs and the LAN NIC (Azure)
 
-A new WAF has one usable address, the system IP on the WAN interface. The WAF refuses a service on any other IP:
+A new WAF has one usable service address, the system IP on the WAN interface. The WAF refuses a service on any other IP:
 
 ```text
 Service can be configured only on System IP Address. To configure Service on other IP Address,
 please enable Multi IP Feature.
 ```
 
-To put a service on the second (LAN) NIC you therefore need, in this order:
+## What the second NIC is for
 
-1. the NIC's address configured on the WAF (`barracudawaf_system_lan_configuration`),
-2. the WAF allowed to manage addresses in Azure (`barracudawaf_system_azure_configuration`),
-3. Multi-IP switched on (`barracudawaf_system_multi_ip`),
-4. a service with `cloud_ip_select = "Enter IP Address"`.
+Barracuda's documentation describes the second (LAN) NIC as the path to the backend servers. A new service IP that the WAF
+allocates in Azure is added to the **WAN** interface of the instance, and the WAF checks a service IP against that
+subnet. Putting a service on an address of the LAN subnet was refused by the WAF (see below), and the web interface gave the
+same errors. So plan on this layout:
 
-## Prerequisites in Azure
+- **Service IPs** are addresses in the WAN subnet (the system IP plus extra IPs you add with Multi-IP).
+- **The LAN NIC** carries traffic to your backend servers. Configure its address with `barracudawaf_system_lan_configuration`.
 
-When Multi-IP is enabled the WAF talks to Azure to manage the NIC's IP configurations, so it needs credentials.
-Enabling it without them fails with `Value required for both Resource Group and Subscription ID`.
+## Adding an extra service IP
+
+Enabling Multi-IP lets the WAF manage IP addresses in Azure, so it needs credentials. Without them it fails with
+`Value required for both Resource Group and Subscription ID`, then `Value Required for Client Id`.
 
 Two ways to authenticate:
 
-- **Service principal** (`login_choice = "Service Principal"` with `client_id`, `tenant_id` and `secret_key`). Create it with a
-  role that can change network interfaces on the WAF's resource group, for example *Network Contributor*. The secret ends up
-  in Terraform state, so pass it through a sensitive variable (`TF_VAR_...`) and keep the state encrypted.
-- **Managed identity** (`login_choice = "Azure Managed Identity"`). No secret ends up in Terraform. Enable a
-  system-assigned identity on the WAF VM and grant it the same role.
+- **Service principal** (`login_choice = "Service Principal"` with `client_id`, `tenant_id` and `secret_key`). The secret ends
+  up in Terraform state, so pass it through a sensitive variable and keep the state encrypted.
+- **Managed identity** (`login_choice = "Azure Managed Identity"`). No secret in Terraform. The WAF still asks for the
+  identity's client ID, also for a system-assigned identity (`az ad sp show --id <principalId> --query appId`).
 
-## Example
+Either identity needs a role that can change network interfaces on the resource group, such as *Network Contributor*.
 
 ```terraform
-resource "barracudawaf_system_lan_configuration" "lan" {
-  ip_address                  = "172.16.1.4" # the second NIC's private IP from Azure
-  mask                        = "255.255.255.0"
-  allow_administration_access = "No"         # keep management on WAN
-}
-
 resource "barracudawaf_system_azure_configuration" "this" {
-  azure_cloud_type = "Azure Public Cloud"
-  login_choice     = "Service Principal"
-  subscription_id  = var.azure_subscription_id
-  resource_group   = var.azure_resource_group
-  tenant_id        = var.azure_tenant_id
-  client_id        = var.azure_client_id
-  secret_key       = var.azure_client_secret # sensitive variable
+  azure_cloud_type           = "Azure Public Cloud"
+  login_choice               = "Azure Managed Identity"
+  subscription_id            = var.azure_subscription_id
+  resource_group             = var.azure_resource_group
+  managed_identity_client_id = var.azure_identity_client_id
 }
 
 resource "barracudawaf_system_multi_ip" "this" {
   enable_multi_ip = "Yes"
-  depends_on      = [barracudawaf_system_azure_configuration.this, barracudawaf_system_lan_configuration.lan]
+  depends_on      = [barracudawaf_system_azure_configuration.this]
 }
 
-resource "barracudawaf_service" "lan" {
-  name            = "lan-web"
+resource "barracudawaf_service" "extra" {
+  name            = "web-extra-ip"
   type            = "HTTP"
-  ip_address      = "172.16.1.4"
+  ip_address      = "172.16.0.5" # a free address in the WAN subnet
   port            = 80
   address_version = "IPv4"
   cloud_ip_select = "Enter IP Address"
@@ -69,14 +63,21 @@ resource "barracudawaf_service" "lan" {
 }
 ```
 
+## What was and was not verified
+
+Checked against a real WAF (firmware 12.3.0.012):
+
+- the refusal for any non-system IP while Multi-IP is off,
+- the Azure credential requirements above, and that Multi-IP then switches on,
+- that a service on a LAN-subnet address is refused with "Private static IP address does not belong to the range of subnet on
+  Microsoft Azure", and that a custom vsite or a virtual interface on `LAN` did not change that.
+
+Not verified: creating a service on an extra WAN-subnet IP after Multi-IP is on. Barracuda's pages do not describe services
+on the LAN interface at all, so treat that as unsupported on Azure until you have evidence otherwise.
+
 ## Things to know
 
-- **Changing the LAN address can take over a minute** on the device. The provider waits up to 180 seconds by default; raise
-  it with the `timeout` provider argument if needed.
+- **Changing the LAN address can take over a minute** on the device. The provider waits up to 180 seconds by default; raise it
+  with the `timeout` provider argument if needed.
 - **Settings groups are not undone on destroy.** `barracudawaf_system_lan_configuration`, `..._azure_configuration` and
-  `..._multi_ip` only leave Terraform state; the device keeps them. Turn Multi-IP off in the web interface if you need to.
-- **Vsites.** A custom vsite (`barracudawaf_vsite`) on the LAN interface was refused as a service's `vsite` while Multi-IP
-  was off. Whether it is accepted once Multi-IP is on has not been verified yet.
-- **Verification status.** The LAN address, the refusal messages above and the Multi-IP credential requirement were
-  checked against a real WAF (firmware 12.3.0.012). Creating the service after Multi-IP is enabled was covered only by
-  the mock-WAF tests.
+  `..._multi_ip` only leave Terraform state; the device keeps them.
