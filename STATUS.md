@@ -4,7 +4,7 @@
 |------|-------|-------|
 | ADRs 0001-0005 | architect | done |
 | ADR 0006 release/registry | architect + github | proposed, needs user decisions |
-| Client, engine, provider, generator (188 resources, 286 data sources) | terraform-sdk | done |
+| Client, engine, provider, generator (188 resources, 285 data sources) | terraform-sdk | done |
 | Unit + mock provider tests, docs generation, lint | tester | done, passing |
 | Real-device acceptance run, every resource | tester | done: 158 pass / 0 fail / 30 skipped (see COMPATIBILITY.md) |
 | Known issues: csp_policy in-place update, url_optimizer start_token | terraform-sdk | open |
