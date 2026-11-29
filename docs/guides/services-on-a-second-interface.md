@@ -26,11 +26,13 @@ To put a service on the second (LAN) NIC you therefore need, in this order:
 When Multi-IP is enabled the WAF talks to Azure to manage the NIC's IP configurations, so it needs credentials.
 Enabling it without them fails with `Value required for both Resource Group and Subscription ID`.
 
-The least sensitive option is a **managed identity** on the WAF VM (`login_choice = "Azure Managed Identity"`), because no
-secret ends up in Terraform. Enable a system-assigned identity on the VM and grant it a role that can change network
-interfaces (for example *Network Contributor*) on the resource group that holds the WAF's NICs. A service principal
-(`login_choice = "Service Principal"` with `client_id`, `tenant_id` and `secret_key`) also works; keep its secret in a
-sensitive variable.
+Two ways to authenticate:
+
+- **Service principal** (`login_choice = "Service Principal"` with `client_id`, `tenant_id` and `secret_key`). Create it with a
+  role that can change network interfaces on the WAF's resource group, for example *Network Contributor*. The secret ends up
+  in Terraform state, so pass it through a sensitive variable (`TF_VAR_...`) and keep the state encrypted.
+- **Managed identity** (`login_choice = "Azure Managed Identity"`). No secret ends up in Terraform. Enable a
+  system-assigned identity on the WAF VM and grant it the same role.
 
 ## Example
 
@@ -43,9 +45,12 @@ resource "barracudawaf_system_lan_configuration" "lan" {
 
 resource "barracudawaf_system_azure_configuration" "this" {
   azure_cloud_type = "Azure Public Cloud"
-  login_choice     = "Azure Managed Identity"
+  login_choice     = "Service Principal"
   subscription_id  = var.azure_subscription_id
   resource_group   = var.azure_resource_group
+  tenant_id        = var.azure_tenant_id
+  client_id        = var.azure_client_id
+  secret_key       = var.azure_client_secret # sensitive variable
 }
 
 resource "barracudawaf_system_multi_ip" "this" {
