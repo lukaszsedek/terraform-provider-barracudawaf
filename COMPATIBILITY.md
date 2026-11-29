@@ -57,3 +57,7 @@ Result of the last full run: see the "Test status" section of the README (number
 - `service_ssl_security`: to set protocols (`enable_tls_1_2`, ...) or ciphers yourself, also set
   `ssl_tls_presets = "Use Configured Values"`. With a preset such as "Mozilla Intermediate Compatibility" the WAF rejects
   those attributes (HTTP 406 "Please set the SSL/TLS Quick Settings to 'Use Configured Values'").
+- `static_route`: the WAF refuses a gateway that its vsite cannot reach. In the `default` vsite (WAN) a LAN gateway is rejected with
+  "Gateway is not reachable from this Vsite"; routes towards LAN networks need a vsite on the LAN interface (not verified).
+- Multi-IP on Azure: `system_multi_ip` needs `system_azure_configuration` credentials first (service principal or managed identity
+  with the identity's client ID). A service on an extra IP failed in our lab with "Could not allocate IP"; see the guide.

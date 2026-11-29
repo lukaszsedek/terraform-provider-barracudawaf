@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
-- New resource `barracudawaf_system_multi_ip` and service attribute `cloud_ip_select`, needed for a service on any IP other than the system IP (for example the second NIC). Guide: "Services on a second network interface (Azure)".
+## 0.2.3
+- New resource `barracudawaf_system_multi_ip` and service attribute `cloud_ip_select` (the WAF's Multi-IP feature, needed for a service on an IP other than the system IP). Verified against a real WAF (firmware 12.3.0.012): enabling Multi-IP works once the Azure configuration (`barracudawaf_system_azure_configuration`) holds credentials. Creating a service on an extra IP was refused by the WAF in our Azure lab ("Could not allocate IP"), so treat that part as unverified.
+- Guide "Extra service IPs and the LAN NIC (Azure)": service IPs belong to the WAN subnet, the LAN NIC carries traffic to backends. A reverse-proxy request from the internet through the WAN side to a backend in the LAN subnet was verified.
+- `barracudawaf_static_route` in the default vsite is refused for a LAN gateway ("Gateway is not reachable from this Vsite"); use a vsite on the LAN interface. Documented in COMPATIBILITY.md.
 - Secrets now marked sensitive: `storage_account_key` (Azure configuration), `cloud_syslog_token`, `oms_key`, `policy_sas_key` (syslog server) and `cookie_encryption_key`.
 
 ## 0.2.2
