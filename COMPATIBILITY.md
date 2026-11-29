@@ -54,3 +54,6 @@ Result of the last full run: see the "Test status" section of the README (number
 - Writes are serialized (one at a time) because the WAF is not designed for parallel configuration changes.
 - Enum values are documented in descriptions but not validated client-side; the WAF is the validator and its message is shown.
 - Cross-field rules are enforced by the WAF only at apply time (e.g. an action that requires another attribute).
+- `service_ssl_security`: to set protocols (`enable_tls_1_2`, ...) or ciphers yourself, also set
+  `ssl_tls_presets = "Use Configured Values"`. With a preset such as "Mozilla Intermediate Compatibility" the WAF rejects
+  those attributes (HTTP 406 "Please set the SSL/TLS Quick Settings to 'Use Configured Values'").
